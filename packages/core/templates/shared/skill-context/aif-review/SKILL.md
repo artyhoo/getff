@@ -43,7 +43,14 @@ In addition to AIF's standard review summary, include a section `### Test-Qualit
 
 ## Trusted native OCR review connection card (getff-ocr-reuse C2)
 
-One bounded capability grant: when the caller hands the review an explicit local review request and asks for the trusted native OCR review of an exact committed candidate, the producer may be invoked ONCE. Everything else stays report-only.
+For an explicit trusted OCR request, bind the committed head and comparison base first.
+Before dispatching a read-only review-sidecar (including native Codex), the write-authorized
+caller runs this command once and passes the original JSON verdict, native findings and
+process exit to the reviewer. The reviewer consumes these inputs without running OCR.
+If the caller lacks permission for the private run directory or native session, or the
+original evidence is unavailable, report HOLD with the missing prerequisite. A host with
+existing write permission may run the command in the review role only on explicit delegation
+from a caller that has not already run it.
 
 ```bash
 # Producer entry selection — installed consumer entry first, authoring source second.

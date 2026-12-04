@@ -26,6 +26,18 @@ test('finding template carries the required failure scenario and per-axis proven
   assert.match(template, /class.*measured null/);
 });
 
+test('read-only Codex OCR reviews consume one caller-produced result', () => {
+  const binding = readFileSync(resolve(root, '.codex/agents/review-sidecar.toml'), 'utf8');
+  assert.match(binding, /^sandbox_mode = "read-only"$/m);
+  const consumer = readFileSync(resolve(root, 'packages/core/templates/shared/skill-context/aif-review/SKILL.md'), 'utf8');
+  for (const card of [role, consumer]) {
+    const text = card.replace(/\s+/g, ' ');
+    assert.match(text, /[Bb]efore dispatching a read-only/);
+    assert.match(text, /caller runs (?:the command below|this command) once/);
+    assert.match(text, /report HOLD/);
+  }
+});
+
 // --- Trusted native OCR connection card: executable entry-selection + loader proof (getff-ocr-reuse C2) ---
 // The card must select a real producer deployment location and load it through the
 // project's OWN consented tsx bin — never an npx-mediated loader. `npx --no-install tsx`

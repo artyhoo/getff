@@ -33,6 +33,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -913,23 +914,53 @@ for (const [label, mod] of twins) {
       expect(v['accepted']).toBeUndefined();
     });
 
-    it('holds invocation-absent when the binary fails to spawn, unrescued by an old complete result', async () => {
+    it('refuses a previously used run ID before creating or relying on artifacts', async () => {
       const sc = buildScenario();
-      // Pre-seed an old complete result INSIDE this invocation's owned run dir —
-      // under the strict untracked policy that is the only accepted untracked
-      // location, and stale bytes already sitting at the result path must still
-      // not rescue a failed spawn.
       const uuid = `absent-${UUID}`;
       const runDir = join(sc.repoReal, '.ai-factory', 'ocr', uuid);
       mkdirSync(runDir, { recursive: true });
       const oldBytes = JSON.stringify(okResult(sc, sc.mergeBase, sc.head));
       writeFileSync(join(runDir, 'ocr-result.json'), oldBytes);
-      // result:'none' — a spawn that never started (ENOENT) writes nothing.
-      const r = await run(mod, sc, { uuid, native: { review: { error: 'ENOENT', result: 'none' } } });
+      const r = await run(mod, sc, { uuid });
+      expect(r.out.exitCode).toBe(2);
+      expect(r.out.verdict?.holdReason).toBe('run-directory-unavailable');
+      expect(r.out.verdict?.runDir).toBeUndefined();
+      expect(existsSync(join(runDir, 'trusted-review-verdict.json'))).toBe(false);
+      expect(r.out.verdict?.comparison).toBeUndefined();
+      expect(readFileSync(join(runDir, 'ocr-result.json'), 'utf8')).toBe(oldBytes);
+    });
+
+    it('holds invocation-absent when the binary fails to spawn', async () => {
+      const sc = buildScenario();
+      const r = await run(mod, sc, { native: { review: { error: 'ENOENT', result: 'none' } } });
       expect(r.out.exitCode).toBe(2);
       expect(r.out.verdict?.holdReason).toBe('invocation-absent');
       expect(r.out.verdict?.comparison).toBeUndefined();
-      expect(readFileSync(join(runDir, 'ocr-result.json'), 'utf8')).toBe(oldBytes);
+    });
+
+    it.each(['.ai-factory', '.ai-factory/ocr'])('refuses a non-directory parent at %s before running OCR', async (parent) => {
+      const sc = buildScenario();
+      const path = join(sc.repoReal, parent);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, 'existing project file');
+      const r = await run(mod, sc);
+      expect(r.out.exitCode).toBe(2);
+      expect(r.out.verdict?.holdReason).toBe('run-directory-unavailable');
+      expect(r.out.verdict?.runDir).toBeUndefined();
+      expect(readFileSync(path, 'utf8')).toBe('existing project file');
+    });
+
+    it.each(['.ai-factory', '.ai-factory/ocr'])('requires a canonical run parent at %s', async (parent) => {
+      const sc = buildScenario();
+      const canonical = mkdtempSync(join(sc.repoReal, 'ordinary-directory-'));
+      const alias = join(sc.repoReal, parent);
+      mkdirSync(dirname(alias), { recursive: true });
+      symlinkSync(canonical, alias, 'dir');
+      const r = await run(mod, sc);
+      expect(r.out.exitCode).toBe(2);
+      expect(r.out.verdict?.holdReason).toBe('run-directory-unavailable');
+      expect(r.out.verdict?.runDir).toBeUndefined();
+      expect(readdirSync(canonical)).toEqual([]);
     });
 
     it('holds invocation-nonzero on exit 1 AND on a kill signal, despite complete output', async () => {
