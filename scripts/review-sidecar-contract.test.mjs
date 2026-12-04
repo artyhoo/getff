@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, realpathSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -388,17 +388,17 @@ test('the handoff reads the original native report only for the requested compar
   const dir = mkdtempSync(join(tmpdir(), 'rs-original-report-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const hash = input => createHash('sha256').update(input).digest('hex');
-  const native = JSON.stringify({status: 'complete', comments: [{path: 'src/a.ts', content: 'Check the fallback.'}]});
+  const native = JSON.stringify({status: 'complete', summary: {comments: 1}, comments: [{path: 'src/a.ts', content: 'Check the fallback.'}]});
   const env = { ...process.env, OCR_STDOUT: join(dir, 'stdout.json'), OCR_REPORT: join(dir, 'ocr-result.json'),
     OCR_EXIT: '0', OCR_REPO: dir, OCR_REQUEST_ID: 'consumer-upgrade', OCR_REQUEST_SHA256: hash('request'),
     OCR_HEAD: 'a'.repeat(40), OCR_BASE_TIP: 'b'.repeat(40), OCR_MERGE_BASE: 'c'.repeat(40),
-    OCR_MATERIALS_SHA256: hash('materials'), OCR_RULE_SHA256: hash('scope') };
+    OCR_MATERIALS_SHA256: hash('materials'), OCR_RULE_SHA256: hash('scope'), OCR_BIN_SHA256: hash('approved binary') };
   const receipt = {
-    kind: 'ocr-trusted-review/v1', profile: 'local', status: 'compatible', repo: dir,
+    kind: 'ocr-trusted-review/v1', profile: 'local', status: 'compatible', repo: realpathSync(dir),
     request: {id: env.OCR_REQUEST_ID, sha256: env.OCR_REQUEST_SHA256, head: env.OCR_HEAD},
     range: {head: env.OCR_HEAD, base: env.OCR_BASE_TIP, mergeBase: env.OCR_MERGE_BASE,
       exactRange: env.OCR_MERGE_BASE + '..' + env.OCR_HEAD},
-    invocation: {status: 0}, comparison: {status: 'compatible'},
+    invocation: {status: 0}, comparison: {status: 'compatible'}, executable: {sha256: env.OCR_BIN_SHA256},
     manifest: {sha256: env.OCR_MATERIALS_SHA256}, ruleFile: {sha256: env.OCR_RULE_SHA256},
     result: {bytes: Buffer.byteLength(native), sha256: hash(native)},
   };
@@ -410,10 +410,31 @@ test('the handoff reads the original native report only for the requested compar
   const run = override => spawnSync('bash', ['-c', check], {cwd: dir, env: {...env, ...override}, encoding: 'utf8'});
   const accepted = run({});
   assert.equal(accepted.status, 0, accepted.stderr);
+  const alias = join(dir, 'repository-alias');
+  symlinkSync(dir, alias);
+  const upper = Object.fromEntries(Object.entries(env)
+    .filter(([key]) => /^OCR_(HEAD|BASE_TIP|MERGE_BASE|.*SHA256)$/.test(key))
+    .map(([key, value]) => [key, value.toUpperCase()]));
+  receipt.request.head = env.OCR_HEAD.toUpperCase();
+  writeFileSync(env.OCR_STDOUT, JSON.stringify(receipt));
+  const equivalent = run({...upper, OCR_REPO: alias});
+  assert.equal(equivalent.status, 0, equivalent.stderr);
   for (const key of ['OCR_EXIT', 'OCR_REQUEST_ID', 'OCR_REQUEST_SHA256', 'OCR_HEAD', 'OCR_BASE_TIP',
-    'OCR_MERGE_BASE', 'OCR_REPO', 'OCR_MATERIALS_SHA256', 'OCR_RULE_SHA256']) {
+    'OCR_MERGE_BASE', 'OCR_REPO', 'OCR_MATERIALS_SHA256', 'OCR_RULE_SHA256', 'OCR_BIN_SHA256']) {
     assert.notEqual(run({[key]: 'different'}).status, 0, key);
   }
+  // Pinned 375f64c, cmd/opencodereview/output.go:344,383,386. The JSON key
+  // is always present. A nil Go slice encodes as null alongside a zero count.
+  for (const [comments, count, valid] of [[[], 0, true], [null, 0, true],
+    [undefined, 0, false], [null, 1, false], ['unknown', 0, false], [[], 1, false]]) {
+    const report = JSON.stringify({status: 'complete', comments, summary: {comments: count}});
+    receipt.result = {bytes: Buffer.byteLength(report), sha256: hash(report)};
+    writeFileSync(env.OCR_STDOUT, JSON.stringify(receipt));
+    writeFileSync(env.OCR_REPORT, report);
+    assert.equal(run({}).status === 0, valid, JSON.stringify({comments, count}));
+  }
+  receipt.result = {bytes: Buffer.byteLength(native), sha256: hash(native)};
+  writeFileSync(env.OCR_STDOUT, JSON.stringify(receipt));
   writeFileSync(env.OCR_REPORT, native.replace('fallback', 'failover')); // same byte count
   assert.notEqual(run({}).status, 0, 'same-size substitution must fail its digest');
   rmSync(env.OCR_REPORT);
