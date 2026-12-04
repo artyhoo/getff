@@ -45,6 +45,8 @@ when the available evidence covers only a fixture or diagnostic.
 3. **Full cold review** — cold-start sceptic scan of a branch; if the project ships a
    `REVIEWER-PROMPT.md`, read it first for reading order + acceptance criteria.
 
+For a requested PR or branch code review, have the caller read existing GitHub Codex evidence before commissioning another scan. From the target checkout run the trusted installed `node scripts/getff-codex-pr-review.mjs`, passing `--pr <PR-URL>` when known; use a trusted absolute helper path if the diff changes it. Compare the reported review SHA and base with the actual candidate, check open threads against the code, and cite each disposition. Reuse an applicable completed hosted scan for the scope it covered. An in-flight scan already has a reviewer. Continue independent or uncovered work when evidence is absent, partial or stale. Keep earlier opinions out of blind-review inputs.
+
 ## Economy default (verification vs synthesis)
 
 Mechanical verification (≥3 commands OR ≥3 files) is delegated to a cheaper model via a

@@ -104,6 +104,8 @@ Then invoke §7 Reviewer dispatch — NOT optional; auto-continuing without GO =
 
 **Unattended runs:** the standing authorization that lets this dispatch (and the harvest/merge steps downstream) proceed without a confirmation round is stated once in [night-mode authorization, delta item 8](../../night-mode/references/overnight-policy.md) — including its escalation set and its honest Class-C classification. Not restated here (`#two-prompts-drift`).
 
+**Before dispatch:** The coordinator reads the existing GitHub Codex reviews for the Stage N PRs using the trusted installed `node scripts/getff-codex-pr-review.mjs --pr <PR-URL>` from the target checkout (use the installed absolute path if the change touches the helper). Check open findings against the actual stage revision, retain the original links and route actionable findings to the owner. Reuse completed hosted scans for the same covered change and leave an in-flight hosted scan running. Missing or incomplete evidence follows the usual stage review. Keep the independent reviewer's inputs limited to the stage diff and acceptance criteria; the coordinator reconciles findings after its verdict.
+
 **Dispatch via Agent tool:**
 
 ```text

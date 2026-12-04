@@ -169,7 +169,7 @@
           ".husky/pre-commit:241 (quoted-path-token)",
           "setup.d/eslint-wire.sh:439 (command-position)",
           "setup.d/eslint-wire.sh:442 (command-position)",
-          "setup.d/portable-bindings.sh:290 (quoted-path-token)",
+          "setup.d/portable-bindings.sh:294 (quoted-path-token)",
           "shipped-by-path (tests/install-sh/baselines)"
         ]
       },
@@ -395,8 +395,8 @@
         "wired-from": [
           "setup.d/codex-bindings.mjs:27 (quoted-path-token)",
           "setup.d/eslint-wire.sh:434 (command-position)",
-          "setup.d/portable-bindings.sh:411 (quoted-path-token)",
-          "setup.d/portable-bindings.sh:418 (quoted-path-token)",
+          "setup.d/portable-bindings.sh:415 (quoted-path-token)",
+          "setup.d/portable-bindings.sh:422 (quoted-path-token)",
           "shipped-by-path (tests/install-sh/baselines)"
         ]
       },
@@ -513,6 +513,34 @@
       "extras": {
         "wired-from": [
           ".husky/pre-commit:402 (quoted-path-token)"
+        ]
+      },
+      "example": null
+    },
+    {
+      "name": "getff-codex-pr-review.mjs",
+      "kind": "script",
+      "shipsTo": {
+        "tier": "consumer",
+        "stacks": [
+          "cargo",
+          "go",
+          "python",
+          "react-native",
+          "react-next",
+          "react-spa",
+          "ts-server"
+        ]
+      },
+      "description": "Read existing GitHub Codex reviews before requesting another review.",
+      "source": {
+        "path": "scripts/getff-codex-pr-review.mjs",
+        "line": 3
+      },
+      "extras": {
+        "wired-from": [
+          "setup.d/portable-bindings.sh:261 (quoted-path-token)",
+          "shipped-by-path (tests/install-sh/baselines)"
         ]
       },
       "example": null
@@ -828,7 +856,7 @@
       },
       "extras": {
         "wired-from": [
-          "setup.d/portable-bindings.sh:289 (quoted-path-token)",
+          "setup.d/portable-bindings.sh:293 (quoted-path-token)",
           "shipped-by-path (tests/install-sh/baselines)"
         ]
       },

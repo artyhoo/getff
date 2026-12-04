@@ -35,7 +35,8 @@ trap 'rm -rf "$TMP"' EXIT
 SCRIPT="$TMP/run-runner-arms.mjs"
 cat > "$SCRIPT" <<'NODE'
 const [runnerPath, ledgerPath, budgetsPath, queuePath, adapterPath, fixPath, tmp] = process.argv.slice(2);
-const { runCycle } = await import(runnerPath);
+const { runCycle: run } = await import(runnerPath);
+const runCycle = (options) => run({ readHostedReview: async () => ({status: 'unavailable'}), ...options });
 const { openLedger } = await import(ledgerPath);
 const { createBudgets } = await import(budgetsPath);
 const { buildQueue } = await import(queuePath);
@@ -162,13 +163,19 @@ try {
   // identifier-only payloads were the finding)
   register(ledger, 'PR_kwDOM9YQhs6AbCdEfGh', 2042);
   register(ledger, pr2050.node_id, 2050);
-  const r2 = await runCycle({ ledger, policy, budgets, adapter, discover: async () => ({ openPrs: [prAt('c'), pr2050], mergedPrs: [] }), resolveTarget });
+  const r2 = await runCycle({ ledger, policy, budgets, adapter, discover: async () => ({ openPrs: [prAt('c'), pr2050], mergedPrs: [] }), resolveTarget,
+    readHostedReview: async ({pr}) => ({ status: 'completed', reviews: [], threads: [], pr: {
+      url: pr, repositoryId: REPO, id: prAt('c').node_id, state: 'OPEN', isDraft: false,
+      baseRefName: 'release', headRefOid: prAt('c').head_sha, baseRefOid: prAt('c').base_sha,
+    } }),
+  });
   const disp = r2.dispatched[0];
   if (r2.dispatched.length !== 1 || !disp?.actionId || !disp?.windowId) {
     fail(`dispatch ${JSON.stringify(r2.dispatched)} held=${JSON.stringify(r2.held)}`);
   } else {
     const row = ledger.coordGet(disp.actionId);
     const packet = JSON.parse(row.payload_text);
+    if (packet.github_codex_review?.matches_dispatch_target !== false) fail('retargeted PR admitted as same dispatch target');
     if (row.kind !== 'review-request' || packet.mode !== 'OPEN_PR' || packet.revisions?.head_sha !== 'c'.repeat(40)
       || packet.revisions?.base_sha !== 'b'.repeat(40) || packet.pr?.node_id !== 'PR_kwDOM9YQhs6AbCdEfGh' || !packet.work?.item_key) {
       fail(`packet incomplete ${JSON.stringify(packet)}`);

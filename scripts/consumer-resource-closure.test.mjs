@@ -31,6 +31,23 @@ test('one core install delivers both interfaces and mandatory read-only role res
   assert.ok(!existsSync(join(dir, '.agents/procedures/docs-author/SKILL.md')), 'support data does not promote contributor workflow');
   assert.ok(!existsSync(join(dir, '.agents/tools/runtime-bridge/src/cli/park.ts')), 'factory capability stays gated');
   assert.equal(readFileSync(join(dir, '.codex/config.toml'), 'utf8'), userConfig);
+  const intake = 'scripts/getff-codex-pr-review.mjs';
+  for (const card of ['.agents/roles/review-sidecar.md', '.ai-factory/skill-context/aif-review/SKILL.md']) {
+    const instructions = readFileSync(join(dir, card), 'utf8');
+    const [caller, coldReviewer] = instructions.split('The **cold reviewer** receives only');
+    assert.match(caller, /foreground `aif-review` caller runs it before dispatching `review-sidecar`/);
+    assert.ok(caller.includes('node ' + intake), card);
+    assert.match(coldReviewer, /real diff and neutral remaining scope/);
+    assert.match(coldReviewer, /do not fetch hosted evidence/);
+    assert.match(instructions, /already connected GitHub tools/);
+  }
+  assert.deepEqual(readFileSync(join(dir, intake)), readFileSync(join(root, intake)));
+  // A consumer without GitHub CLI can still do its ordinary review.
+  r = spawnSync(process.execPath, [join(dir, intake)], {
+    cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: '' },
+  });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.equal(JSON.parse(r.stdout).status, 'unavailable');
   const checker = join(dir, 'scripts/docs-check.mjs');
   r = spawnSync('node', [checker, '--help'], { cwd: dir, encoding: 'utf8' });
   assert.equal(r.error, undefined);
