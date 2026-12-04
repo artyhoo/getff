@@ -68,6 +68,7 @@ export default defineConfig(
       'packages/core/**',
       'scripts/audit-r4.ts',
       'scripts/prove-rules.mjs',
+      'scripts/getff-codex-pr-review.mjs',
       'scripts/codex-hook-adapter.mjs',
       'scripts/check-arch-retell.mjs',
       'scripts/lib/**',

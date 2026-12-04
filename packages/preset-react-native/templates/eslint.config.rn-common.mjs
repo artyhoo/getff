@@ -39,6 +39,7 @@ const rnCommon = [
       'packages/core/**',
       'scripts/audit-r4.ts',
       'scripts/prove-rules.mjs',
+      'scripts/getff-codex-pr-review.mjs',
       'eslint.config.mjs',
       'eslint.config.rn-common.mjs',
       'vitest.config.ts',

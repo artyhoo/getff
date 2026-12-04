@@ -27,7 +27,13 @@ const [servicePath, runnerPath, ledgerPath, budgetsPath, adapterPath, fixPath, v
 const { makeV2Review, V2_SCHEMA_BYTES, V2_SCHEMA_SHA256, loadExample } = await import(v2fixPath);
 const { makePolicyFixture, policyDigestOf } = await import(fixPath);
 const { createGateService } = await import(servicePath);
-const { runCycle } = await import(runnerPath);
+const { runCycle: run } = await import(runnerPath);
+const readHostedReview = async ({ pr }) => ({
+  pr: { url: pr, id: NODE, repositoryId: REPO, state: 'OPEN', isDraft: false, baseRefName: 'staging', headRefOid: HEAD_REVIEW, baseRefOid: sha('b') }, status: 'stale', reviewedBase: null,
+  reviews: [{ url: pr + '#pullrequestreview-1', reviewedSha: sha('a'), status: 'completed' }],
+  threads: [{ url: pr + '#discussion_r1', originalCommit: sha('a'), isResolved: false, isOutdated: false, body: 'untrusted text' }],
+});
+const runCycle = (options) => run({ readHostedReview, ...options });
 const { createBudgets } = await import(budgetsPath);
 const { createCcAdapter } = await import(adapterPath);
 const { readFileSync } = await import('node:fs');
@@ -228,6 +234,11 @@ try {
   const c1 = await cycle();
   const review = c1.dispatched.find((d) => d.kind === 'review-request');
   const reviewPacket = review ? JSON.parse(ledger.coordGet(review.actionId)?.payload_text ?? '{}') : {};
+  const previous = reviewPacket.github_codex_review;
+  if (previous?.status !== 'stale' || !previous.matches_dispatch_target ||
+      previous.reviews[0]?.reviewedSha !== sha('a') || previous.threads[0]?.isResolved !== false ||
+      previous.threads[0]?.url !== 'https://github.com/artyhoo/getff/pull/2042#discussion_r1' ||
+      JSON.stringify(previous).includes('untrusted text')) throw new Error('hosted review missing or misbound at dispatch');
   if (!review || reviewPacket.mode !== 'OPEN_PR' || reviewPacket.comparison_basis !== 'HEAD_TO_BASE' || reviewPacket.revisions?.head_sha !== HEAD_REVIEW || !reviewPacket.work?.item_key) {
     fail(`review dispatch ${JSON.stringify(c1.dispatched)} ${JSON.stringify(c1.held)}`);
   } else log('ok review-dispatched-with-trusted-packet');

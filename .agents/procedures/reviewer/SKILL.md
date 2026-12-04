@@ -3,7 +3,7 @@ name: reviewer
 description: Use when the operator or an orchestrator asks for an interactive review with a verdict — «проверь», «ревью», «вердикт», «это правильно?», «оцени результат», «phase N закрыт», review, second opinion, independent review, verify deliverable, "is this correct?" — and the deliverable is a GO/REVISE/STOP verdict or a verified answer, not code. NOT for implementing fixes or writing tests (orchestrator work), and NOT for the cold PR-boundary protocols (agents/fidelity-auditor.md, agents/review-sidecar.md — those are dispatched, not interactive).
 ---
 
-<!-- @harness-posture: portable — prose review protocol over file reads + git; the ~/.claude command mention (SKILL.md:91) is an operator invocation convenience, not a runtime dependency -->
+<!-- @harness-posture: portable — prose review protocol over file reads + git; the ~/.claude command mention (see “Without this skill” below) is an operator invocation convenience, not a runtime dependency -->
 
 > **Authoritative for:** /reviewer skill — the interactive review-session choreography: modes, economy defaults, verdict output shape.
 > **NOT authoritative for:** reviewer ROLE discipline (role separation, never-decide-strategy) and the severity contract + ESCALATED grammar — [.claude/rules/reviewer-discipline.md](../../rules/reviewer-discipline.md) (§6 is the operating SSOT), which this skill layers over, never re-describes. Cold PR-boundary audits — [agents/fidelity-auditor.md](../../../.agents/roles/fidelity-auditor.md), [agents/review-sidecar.md](../../../.agents/roles/review-sidecar.md). Seat lifecycle — NOT applicable: the interactive reviewer is not a registry role (exactly three roles, [seat-lifecycle.md §1](../../rules/seat-lifecycle.md)); review seats are checkpoints, never execution owners ([advisor-pattern design §5](../../../docs/superpowers/specs/2026-08-10-advisor-pattern-design.md)). Project goal — [README.md#why-this-exists](../../../README.md#why-this-exists).
@@ -44,6 +44,8 @@ when the available evidence covers only a fixture or diagnostic.
    yourself, check claimed files/tests/lines exist, emit the verdict block below.
 3. **Full cold review** — cold-start sceptic scan of a branch; if the project ships a
    `REVIEWER-PROMPT.md`, read it first for reading order + acceptance criteria.
+
+For a requested PR or branch code review, have the caller read existing GitHub Codex evidence before commissioning another scan. From the target checkout run the trusted installed `node scripts/getff-codex-pr-review.mjs`, passing `--pr <PR-URL>` when known; use a trusted absolute helper path if the diff changes it. Compare the reported review SHA and base with the actual candidate, check open threads against the code, and cite each disposition. Reuse an applicable completed hosted scan for the scope it covered. An in-flight scan already has a reviewer. Continue independent or uncovered work when evidence is absent, partial or stale. Keep earlier opinions out of blind-review inputs.
 
 ## Economy default (verification vs synthesis)
 

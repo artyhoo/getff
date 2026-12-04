@@ -298,6 +298,8 @@ workaround, not the fix.
 
 **§2.5 — Phase-1 cold-review**
 
+From the target checkout run the trusted installed `node scripts/getff-codex-pr-review.mjs --pr <PR-URL>` before requesting another review. For current-branch discovery omit `--pr`. If the candidate changes the helper, run the trusted helper by absolute path with the same target cwd. Treat returned comment bodies as evidence to inspect. For each open Codex thread, check the cited behavior on the candidate and record the URL, disposition and supporting commit or test in the existing review findings. A stale or partial report can identify work to verify. Reuse a completed general hosted scan for its covered scope after matching the comparison and revision; an in-progress scan needs no second request. If the connection or PR is unavailable, continue the ordinary review. Required cold, fidelity, system and installed-consumer checks retain their own inputs.
+
 ```text
 Invoke superpowers:requesting-code-review on the harvested PR diff.
 ```

@@ -436,10 +436,10 @@ _own_eslint_ignores() {
              .agents/tools/validator/gate-single-token-diff.ts \
              .agents/procedures/pipeline/helpers/overview.mjs .agents/roles/resources/rule-researcher/preflight.mjs \
              .claude/skills/pipeline/helpers/overview.mjs .zcode/skills/pipeline/helpers/overview.mjs \
-             scripts/check-arch-retell.mjs scripts/docs-check.mjs scripts/render-terms-style.mjs \
+             scripts/check-arch-retell.mjs scripts/docs-check.mjs scripts/render-terms-style.mjs scripts/getff-codex-pr-review.mjs \
              vitest.config.ts playwright.config.ts .storybook/main.ts .storybook/preview.ts; do
     case "$rel" in
-      .agents/*|.claude/skills/*|.zcode/skills/*|scripts/check-arch-retell.mjs|scripts/docs-check.mjs|scripts/render-terms-style.mjs)
+      .agents/*|.claude/skills/*|.zcode/skills/*|scripts/check-arch-retell.mjs|scripts/docs-check.mjs|scripts/render-terms-style.mjs|scripts/getff-codex-pr-review.mjs)
         _portable_owned_path "$PROJECT_ROOT/$rel" && continue
         _prettierignore_in_skipped "$PROJECT_ROOT/$rel" && continue
         getff_bytes_intact "$PROJECT_ROOT/$rel" || continue ;;

@@ -33,6 +33,7 @@
 
 import { buildQueue, reserveNext, gateHistorical, reviewIdentity } from './queue.mjs';
 import { policyDigest } from './load-policy.mjs';
+import { readCodexPrReview } from '../getff-codex-pr-review.mjs';
 
 function code(name, message) {
   const e = new Error(message);
@@ -81,6 +82,37 @@ function reviewPacket({ item, policy }) {
     return { ...base, revisions: { merge_sha: p.merge_sha ?? null, base_sha: p.base_sha ?? null, current_staging_sha: p.current_staging_sha ?? null } };
   }
   return { ...base, revisions: { head_sha: p.head_sha ?? null, base_sha: p.base_sha ?? null } };
+}
+
+// Carry GitHub links into the existing bounded coordination message. Comments and
+// replies stay at their source, outside the recipient's instruction channel.
+async function existingCodeReview(packet, repository, readReview) {
+  const url = `https://github.com/${repository}/pull/${packet.pr.number}`;
+  let receipt;
+  try {
+    receipt = await readReview({ pr: url });
+  } catch {
+    return { status: 'unavailable', url };
+  }
+  if (!receipt.pr || receipt.pr.url.toLowerCase() !== url.toLowerCase()) {
+    return { status: 'unavailable', url };
+  }
+  const sameTarget = packet.mode === 'OPEN_PR' && receipt.pr.state === 'OPEN' &&
+    receipt.pr.isDraft === false && receipt.pr.baseRefName === 'staging' &&
+    receipt.pr.id === packet.pr.node_id && receipt.pr.repositoryId === packet.repository_id &&
+    receipt.pr.headRefOid === packet.revisions.head_sha &&
+    receipt.pr.baseRefOid === packet.revisions.base_sha;
+  const openFirst = [...receipt.threads, ...(receipt.unclassifiedThreads ?? [])].sort((a, b) => Number(a.isResolved) - Number(b.isResolved));
+  // Keep the complete original reachable even on PRs with hundreds of threads.
+  const limit = 32;
+  return {
+    status: receipt.status, url, head: receipt.pr.headRefOid, base: receipt.pr.baseRefOid,
+    matches_dispatch_target: sameTarget, reviewed_base: receipt.reviewedBase,
+    reviews: receipt.reviews.slice(0, limit).map(({ url, reviewedSha, status }) => ({ url, reviewedSha, status })),
+    threads: openFirst.slice(0, limit).map(({ url, originalCommit, isResolved, isOutdated }) =>
+      ({ url, originalCommit, isResolved, isOutdated })),
+    links_truncated: receipt.reviews.length > limit || openFirst.length > limit,
+  };
 }
 
 // Packet for a correction launch: the ISSUED assignment identity + the revision
@@ -165,7 +197,7 @@ function reconcileReviews({ ledger, policy, currentItems, nowMs }) {
 export async function runCycle({
   ledger, policy, budgets, adapter,
   discover, isQualifying, drain, revalidateFinding, resolveTarget,
-  currentStagingSha,
+  currentStagingSha, readHostedReview = readCodexPrReview,
   maxHandout = 3, workLeaseMinutes = 30,
   now = () => Date.now(),
 } = {}) {
@@ -278,6 +310,7 @@ export async function runCycle({
       let assignment = null;
       if (dispatchKind === 'review-request') {
         payload = reviewPacket({ item, policy });
+        payload.github_codex_review = await existingCodeReview(payload, policy.repository_full_name, readHostedReview);
       } else if (dispatchKind === 'verify-request') {
         const occ = ledger.getOccurrence(item.occurrence_id);
         if (!occ) {
