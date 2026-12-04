@@ -967,6 +967,7 @@ async function inspectPaths(
     } catch {
       text = null;
     }
+    requireRunParent(runDir);
     writePrivate(
       join(runDir, `inspection-${phase}-${sha256(p).slice(0, 16)}.txt`),
       r.stdout,
@@ -1114,6 +1115,7 @@ const lineFor = (v: TrustedReviewVerdict): string =>
 
 function persistVerdict(runDir: string, verdict: TrustedReviewVerdict): void {
   try {
+    requireRunParent(runDir);
     writePrivate(
       join(runDir, 'trusted-review-verdict.json'),
       Buffer.from(JSON.stringify(verdict, null, 2), 'utf8'),
@@ -1121,6 +1123,49 @@ function persistVerdict(runDir: string, verdict: TrustedReviewVerdict): void {
   } catch {
     // A verdict that cannot be persisted must not break the exit contract.
   }
+}
+
+/** Only create children of canonical directories under the caller's checkout. */
+function requireRunParent(path: string): void {
+  if (!lstatSync(path).isDirectory() || realpathSync(path) !== path) {
+    throw new TrustedHold(
+      'run-directory-unavailable',
+      `expected a canonical directory: ${path}`,
+    );
+  }
+}
+
+function createRunDirectory(repo: string, id: string): string {
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+    throw new TrustedHold(
+      'run-directory-unavailable',
+      'invalid run identifier',
+    );
+  }
+  let parent = repo;
+  for (const name of ['.ai-factory', 'ocr']) {
+    requireRunParent(parent);
+    const child = join(parent, name);
+    try {
+      mkdirSync(child, { mode: 0o700 });
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    }
+    requireRunParent(child);
+    parent = child;
+  }
+  const path = join(parent, id);
+  try {
+    mkdirSync(path, { mode: 0o700 });
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    throw new TrustedHold(
+      'run-directory-unavailable',
+      'run ID is already in use',
+    );
+  }
+  requireRunParent(path);
+  return path;
 }
 
 /** 0600 exclusive write — never overwrites an existing artifact. */
@@ -1204,14 +1249,8 @@ export async function runTrustedReview(
     //     hold verdict has a persisted home; its artifacts are this
     //     invocation's allowed untracked exception) -------------------------
     const runId = deps.uuid();
-    runDir = join(repoReal, '.ai-factory', 'ocr', runId);
+    runDir = createRunDirectory(repoReal, runId);
     facts.runDir = runDir;
-    mkdirSync(runDir, { recursive: true, mode: 0o700 });
-    if (realpathSync(runDir) !== runDir || !isUnder(repoReal, runDir)) {
-      throw new Error(
-        `run dir ${runDir} escapes the repo (symlinked ancestor)`,
-      );
-    }
 
     // --- git child helpers (argument-array, scrubbed env, end-of-options) --
     const gitText = async (args: string[]): Promise<string> => {
@@ -1547,6 +1586,7 @@ export async function runTrustedReview(
       })),
     });
     facts.capsuleSha256 = sha256(capsule);
+    requireRunParent(runDir);
     const mint = mintCriteria(runDir, callerRules, capsule);
     // Allowed outer-frame Pattern VALUES, from our own minted expected rule
     // JSON — caller entry order preserved, identical values collapsed. Never
@@ -1641,12 +1681,14 @@ export async function runTrustedReview(
       '-o',
       resultPath,
     ];
+    requireRunParent(runDir);
     const startedAt = deps.now();
     const proc = await deps.spawnChild(opts.ocrBin, reviewArgs, {
       cwd: repoReal,
       env,
     });
     const elapsedMs = deps.now() - startedAt;
+    requireRunParent(runDir);
     writePrivate(join(runDir, 'native-stdout.txt'), proc.stdout);
     writePrivate(join(runDir, 'native-stderr.txt'), proc.stderr);
     facts.invocation = {
