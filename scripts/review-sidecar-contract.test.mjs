@@ -49,7 +49,7 @@ test('read-only Codex OCR reviews consume one caller-produced result', () => {
 // under a recording fake-npx PATH: any npx-mediated loader line in any shipped card
 // executes the fake (exit 3) and fails the gate — deterministically, offline.
 
-const { cardBlockOf, cardPreludeOf, cardBadFlagPrefixOf, npxPoison, buildSyntheticNpxCache } = await import('./lib/review-sidecar-card.mjs');
+const { cardBlockOf, cardPreludeOf, cardBadFlagPrefixOf, evidenceBlockOf, npxPoison, buildSyntheticNpxCache } = await import('./lib/review-sidecar-card.mjs');
 const ocrDirs = () => (existsSync(join(root, '.ai-factory/ocr'))
   ? readdirSync(join(root, '.ai-factory/ocr')).sort() : []);
 
@@ -328,7 +328,8 @@ test('every canonical card (role, plugin twin, aif-review skill-context) execute
   assert.deepEqual(ocrDirs(), before, 'arg-parser rejections must not mint native run dirs');
   for (const line of [
     'ENTRY=".agents/tools/runtime-bridge/src/cli/ocrTrustedReview.ts"',
-    '[ -f "$ENTRY" ] || ENTRY="packages/runtime-bridge/src/cli/ocrTrustedReview.ts"',
+    'FRAMEWORK_BRIDGE="packages/runtime-bridge"',
+    '  ENTRY="$FRAMEWORK_BRIDGE/src/cli/ocrTrustedReview.ts"',
     'LOADER="$PWD/node_modules/.bin/tsx"',
     '"$LOADER" "$ENTRY" \\',
   ]) assert.ok(skillCtx.includes(line), `aif-review skill-context card must carry the same selection: ${line}`);
@@ -360,4 +361,61 @@ test('the plugin foreground workflow reconciles evidence before a blind sidecar 
   assert.match(caller, /With no linked PR, proceed directly.*cold reviewer only the real diff and neutral scope/);
   const reviewer = role.split('The **cold reviewer** receives only')[1];
   assert.match(reviewer, /do not fetch hosted evidence/);
+});
+
+test('the installed role preserves the factory-only fallback after path rewriting', t => {
+  const consumer = mkdtempSync(join(tmpdir(), 'rs-installed-entry-'));
+  t.after(() => rmSync(consumer, { recursive: true, force: true }));
+  const card = join(consumer, 'role.md');
+  writeFileSync(card, role);
+  const rendered = spawnSync('bash', ['-c', 'source "$1" && transform_internal_refs "$2"', 'render',
+    join(root, 'setup.d/lib.sh'), card], { env: { ...process.env, PROJECT_ROOT: consumer, PKG_ROOT: root } });
+  assert.equal(rendered.status, 0, rendered.stderr.toString());
+  const prelude = cardPreludeOf(readFileSync(card, 'utf8'));
+  const select = cwd => spawnSync('bash', ['-c', prelude + '\nprintf "%s\\n" "$ENTRY"'], { cwd, encoding: 'utf8' });
+  const factory = select(root);
+  assert.equal(factory.status, 0, factory.stderr);
+  assert.equal(factory.stdout.trim(), 'packages/runtime-bridge/src/cli/ocrTrustedReview.ts');
+  const incidental = join(consumer, factory.stdout.trim());
+  mkdirSync(resolve(incidental, '..'), { recursive: true });
+  writeFileSync(incidental, '// unrelated consumer package');
+  const missing = select(consumer);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /^producer never executed: no ocrTrustedReview/m);
+});
+
+test('the handoff reads the original native report only for the requested comparison and criteria', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'rs-original-report-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const hash = input => createHash('sha256').update(input).digest('hex');
+  const native = JSON.stringify({status: 'complete', comments: [{path: 'src/a.ts', content: 'Check the fallback.'}]});
+  const env = { ...process.env, OCR_STDOUT: join(dir, 'stdout.json'), OCR_REPORT: join(dir, 'ocr-result.json'),
+    OCR_EXIT: '0', OCR_REPO: dir, OCR_REQUEST_ID: 'consumer-upgrade', OCR_REQUEST_SHA256: hash('request'),
+    OCR_HEAD: 'a'.repeat(40), OCR_BASE_TIP: 'b'.repeat(40), OCR_MERGE_BASE: 'c'.repeat(40),
+    OCR_MATERIALS_SHA256: hash('materials'), OCR_RULE_SHA256: hash('scope') };
+  const receipt = {
+    kind: 'ocr-trusted-review/v1', profile: 'local', status: 'compatible', repo: dir,
+    request: {id: env.OCR_REQUEST_ID, sha256: env.OCR_REQUEST_SHA256, head: env.OCR_HEAD},
+    range: {head: env.OCR_HEAD, base: env.OCR_BASE_TIP, mergeBase: env.OCR_MERGE_BASE,
+      exactRange: env.OCR_MERGE_BASE + '..' + env.OCR_HEAD},
+    invocation: {status: 0}, comparison: {status: 'compatible'},
+    manifest: {sha256: env.OCR_MATERIALS_SHA256}, ruleFile: {sha256: env.OCR_RULE_SHA256},
+    result: {bytes: Buffer.byteLength(native), sha256: hash(native)},
+  };
+  writeFileSync(env.OCR_STDOUT, JSON.stringify(receipt) + '\n');
+  writeFileSync(env.OCR_REPORT, native);
+  const check = evidenceBlockOf(role);
+  const skill = readFileSync(resolve(root, 'packages/core/templates/shared/skill-context/aif-review/SKILL.md'), 'utf8');
+  assert.equal(evidenceBlockOf(skill), check);
+  const run = override => spawnSync('bash', ['-c', check], {cwd: dir, env: {...env, ...override}, encoding: 'utf8'});
+  const accepted = run({});
+  assert.equal(accepted.status, 0, accepted.stderr);
+  for (const key of ['OCR_EXIT', 'OCR_REQUEST_ID', 'OCR_REQUEST_SHA256', 'OCR_HEAD', 'OCR_BASE_TIP',
+    'OCR_MERGE_BASE', 'OCR_REPO', 'OCR_MATERIALS_SHA256', 'OCR_RULE_SHA256']) {
+    assert.notEqual(run({[key]: 'different'}).status, 0, key);
+  }
+  writeFileSync(env.OCR_REPORT, native.replace('fallback', 'failover')); // same byte count
+  assert.notEqual(run({}).status, 0, 'same-size substitution must fail its digest');
+  rmSync(env.OCR_REPORT);
+  assert.notEqual(run({}).status, 0, 'an absent report cannot mean zero findings');
 });

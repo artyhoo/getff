@@ -11,6 +11,26 @@ const { cardBadFlagPrefixOf, npxPoison } = await import('./lib/review-sidecar-ca
 // A real core setup measured 66.49 s on the maintainer Mac (2026-10-18).
 // Keep the full installer and all assertions; allow its companion detection to finish.
 const INSTALL_TIMEOUT_MS = 120_000;
+function assertReviewClosure(dir) {
+  const closure = ['package.json', 'src/backend.ts', 'src/cli/aifHttp.ts', 'src/cli/cliEntry.ts',
+    'src/cli/ocrTrustedReview.ts', 'src/ocrCoverage.ts', 'src/types.ts'].sort();
+  const deliveredTree = [];
+  const walk = rel => {
+    for (const ent of readdirSync(join(dir, '.agents/tools/runtime-bridge', rel), { withFileTypes: true })) {
+      const child = rel ? `${rel}/${ent.name}` : ent.name;
+      if (ent.isDirectory()) walk(child); else deliveredTree.push(child);
+    }
+  };
+  walk('');
+  assert.deepEqual(deliveredTree.sort(), closure, 'review card must deliver exactly the measured OCR closure');
+}
+
+function provideProjectTsx(dir) {
+  mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true });
+  symlinkSync(join(root, 'node_modules/tsx'), join(dir, 'node_modules/tsx'), 'dir');
+  symlinkSync('../tsx/dist/cli.mjs', join(dir, 'node_modules/.bin/tsx'), 'file');
+}
+
 test('one core install delivers both interfaces and mandatory read-only role resources', t => {
   const dir = mkdtempSync(join(tmpdir(), 'consumer closure space '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -31,24 +51,7 @@ test('one core install delivers both interfaces and mandatory read-only role res
     '.agents/tools/synthesizer/synthesis-plan.schema.json']) assert.ok(existsSync(join(dir, file)), file);
   assert.ok(!existsSync(join(dir, '.agents/procedures/docs-author/SKILL.md')), 'support data does not promote contributor workflow');
   assert.ok(!existsSync(join(dir, '.agents/tools/runtime-bridge/src/cli/park.ts')), 'factory capability stays gated');
-  // getff-ocr-reuse C2 core/env closure (root repair 2026-11-01, SSOT #317): a core
-  // consumer receives EXACTLY the measured import/dependency closure of the advertised
-  // ocrTrustedReview entry — cliEntry (arg parsing), aifHttp -> backend -> types
-  // (type-only), ocrCoverage (comparator), plus the vendor package.json (type:module
-  // ESM metadata + declared tsx peer). The exact-set assertion forbids collateral
-  // factory execution CLIs (park/harvest/dispatch/claim/...), the dispatch hook,
-  // bridge-health and the vendor README in one check.
-  const closure = ['package.json', 'src/backend.ts', 'src/cli/aifHttp.ts', 'src/cli/cliEntry.ts',
-    'src/cli/ocrTrustedReview.ts', 'src/ocrCoverage.ts', 'src/types.ts'].sort();
-  const deliveredTree = [];
-  const walk = rel => {
-    for (const ent of readdirSync(join(dir, '.agents/tools/runtime-bridge', rel), { withFileTypes: true })) {
-      const child = rel ? `${rel}/${ent.name}` : ent.name;
-      if (ent.isDirectory()) walk(child); else deliveredTree.push(child);
-    }
-  };
-  walk('');
-  assert.deepEqual(deliveredTree.sort(), closure, 'core profile must deliver exactly the measured OCR closure');
+  assertReviewClosure(dir);
   // F3 (c2-native-findings-closure-20261103): the ACTUAL shipped card — the one this
   // install delivered — must run from the consumer's OWN cwd; the authoring checkout's
   // module resolution may not stand in for it. The install above declined the offered
@@ -76,9 +79,7 @@ test('one core install delivers both interfaces and mandatory read-only role res
   // checkout — Node resolves the symlink's real target, no registry fetch): NOW the
   // delivered entry must load through the card's own loader and reach the producer
   // arg parser with the benign bad flag.
-  mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true });
-  symlinkSync(join(root, 'node_modules/tsx'), join(dir, 'node_modules/tsx'), 'dir');
-  symlinkSync('../tsx/dist/cli.mjs', join(dir, 'node_modules/.bin/tsx'), 'file');
+  provideProjectTsx(dir);
   const bad = spawnSync('bash', ['-c', cardBadFlagPrefixOf(deliveredCards[0][1])],
     { cwd: dir, encoding: 'utf8', timeout: 60_000, env: poison.env });
   assert.equal(bad.status, 1,
@@ -92,11 +93,13 @@ test('one core install delivers both interfaces and mandatory read-only role res
   for (const card of ['.agents/roles/review-sidecar.md', '.ai-factory/skill-context/aif-review/SKILL.md']) {
     const instructions = readFileSync(join(dir, card), 'utf8');
     const [caller, coldReviewer] = instructions.split('The **cold reviewer** receives only');
-    assert.match(caller, /foreground `aif-review` caller runs it before dispatching `review-sidecar`/);
+    assert.match(caller, /foreground `aif-review` caller runs [^\n]+ before dispatching `review-sidecar`/);
     assert.ok(caller.includes('node ' + intake), card);
     assert.match(coldReviewer, /real diff and neutral remaining scope/);
     assert.match(coldReviewer, /do not fetch hosted evidence/);
-    assert.match(instructions, /already connected GitHub tools/);
+    assert.match(caller, /connected GitHub tools/);
+    assert.match(caller, /reviews\[\]\.body/);
+    assert.match(caller, /reviewedBase: null/);
   }
   assert.deepEqual(readFileSync(join(dir, intake)), readFileSync(join(root, intake)));
   // A consumer without GitHub CLI can still do its ordinary review.
@@ -186,6 +189,32 @@ test('one core install delivers both interfaces and mandatory read-only role res
   assert.equal(readFileSync(join(dir, '.codex/config.toml'), 'utf8'), userConfig);
   assert.equal(readFileSync(join(dir, '.markdownlint.json'), 'utf8'), lintConfig);
   assert.equal(readFileSync(join(dir, 'package.json'), 'utf8'), declared);
+});
+
+test('Python, Go and Cargo ship the OCR producer for the installed aif-review card without a sidecar', t => {
+  const consumers = mkdtempSync(join(tmpdir(), 'non-npm review closure '));
+  t.after(() => rmSync(consumers, { recursive: true, force: true }));
+  for (const stack of ['python', 'go', 'cargo']) {
+    const dir = join(consumers, stack);
+    mkdirSync(dir);
+    const install = spawnSync('bash', ['-c', [
+      'source "$REPO_ROOT/tests/install-sh/snapshot.sh"',
+      'install_into_fixture "$1" "$2" greenfield',
+    ].join('\n'), 'install-fixture', dir, stack], {
+      cwd: dir, env: { ...process.env, REPO_ROOT: root }, encoding: 'utf8',
+      timeout: INSTALL_TIMEOUT_MS, maxBuffer: 4 * 1024 * 1024,
+    });
+    assert.equal(install.status, 0, install.stderr + install.stdout);
+    const card = readFileSync(join(dir, '.ai-factory/skill-context/aif-review/SKILL.md'), 'utf8');
+    assert.ok(!existsSync(join(dir, '.agents/roles/review-sidecar.md')), stack);
+    assert.ok(!existsSync(join(dir, 'package.json')), stack);
+    assertReviewClosure(dir);
+    provideProjectTsx(dir);
+    const result = spawnSync('bash', ['-c', cardBadFlagPrefixOf(card)], { cwd: dir, encoding: 'utf8', timeout: 30_000 });
+    assert.equal(result.status, 1, result.stderr + result.stdout);
+    assert.match(result.stderr, /producer entry: \.agents\/tools\/runtime-bridge\/src\/cli\/ocrTrustedReview\.ts/);
+    assert.match(result.stderr, /\[runtime-bridge\] ocrTrustedReview: Unknown option '--definitely-not-an-option'/);
+  }
 });
 
 test('factory advertised runtime paths resolve without requiring a running Docker daemon', t => {

@@ -101,10 +101,10 @@ against ships inside the `intent` skill tree (factory delivery), not this copy.
 
 ### OCR-reuse modules (getff-ocr-reuse C1a+C1b, 2026-10-29)
 
-| File                          | Reached from                                                                                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `src/ocrCoverage.ts`          | `src/cli/ocrTrustedReview.ts` → `../ocrCoverage.js`                                                       |
-| `src/cli/ocrTrustedReview.ts` | `.agents/roles/review-sidecar.md` connection card (C2) — invoked once via `npx tsx` on the installed copy |
+| File                          | Reached from                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/ocrCoverage.ts`          | `src/cli/ocrTrustedReview.ts` imports `../ocrCoverage.js`.                                                       |
+| `src/cli/ocrTrustedReview.ts` | The review-sidecar and `aif-review` cards use `"$PWD/node_modules/.bin/tsx"` to run the installed producer once. |
 
 `src/ocrCoverage.ts` compares a parsed public OCR (`@alibaba-group/open-code-review`
 v1.13.3 manifest shapes) result against an independent caller expectation. It is vendored
@@ -120,11 +120,12 @@ authoritative output is the machine `--json` stdout + exit code; the verdict fil
 `<repo>/.ai-factory/ocr/<uuid>/trusted-review-verdict.json` is best-effort, not
 guaranteed. It is a `cliEntry`-family entrypoint (family H in `docs/site/reference/H.json`),
 byte-identical in source and vendor, exercised by `test/ocr-trusted-review.test.ts` against
-a stub native. The caller wiring that exists (C2): the shipped review-sidecar connection
-card invokes this copy ONCE per admitted local request and consumes the original findings;
-core/env installs receive this tree through `setup.d/portable-bindings.sh` when
-review-sidecar is present, with the native binary offered detect-first via
-`setup.d/companions.manifest` (no pin, official installer).
+a stub native. For an authorized local request, the caller uses the project-local loader from the review
+card and passes the original findings to the reviewer. `setup.d/portable-bindings.sh`
+installs the producer and its dependencies whenever it delivers the review-sidecar role or
+the `aif-review` context. Python, Go and Cargo consumers receive the context and can
+provide project-local `tsx` explicitly. The native binary is offered detect-first through
+`setup.d/companions.manifest` (official installer).
 
 Real-run record (operator repo, getff-ocr-reuse C2, 2026-11-01): run 1 HELD
 `invocation-nonzero` — the host had no native provider config, because the route
@@ -140,11 +141,14 @@ extension/default-path checks; a non-LLM `ocr review --preview` on the C2 range 
 `upstream-public-scope-preview/`). The connection card documents this as the normal route
 for mandatory-scope reviews. A real full-scope native result driven by the getff producer
 on the operator repo exists (run `867a3091…`: `compatible`, 28/28 required paths, 4
-findings, repairs landed — raw bytes preserved). Real productive Dot/OpenMaus callers and a
-real native result inside an installed consumer remain UNVERIFIED. Stub-green source compatibility
-is not a real OCR review. A `compatible` verdict attests bounded process/input/coverage
-compatibility with the pinned public contract; it is not semantic-duty acceptance and not
-a merge/integration grant.
+findings, repairs landed — raw bytes preserved).
+
+In a separately installed TypeScript consumer, native v1.13.3 reviewed both changed
+cards over `fd9f7435..31076fdb` and returned 15 comments. Run
+`44abd70c-193b-4f3f-9ecf-1d28bfe6dafa` completed with a `compatible` verdict.
+That verdict covers the recorded process, inputs and file coverage. A reviewer must
+still reconcile the comments. Productive Dot/OpenMaus use and independent customer
+deployments remain unverified.
 
 **Files NOT copied** (deliberate):
 

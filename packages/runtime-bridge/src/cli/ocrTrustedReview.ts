@@ -1505,6 +1505,7 @@ export async function runTrustedReview(
     }> =>
       parseStatusZ(
         await gitBuffer([
+          '--no-optional-locks',
           'status',
           '--porcelain=v1',
           '-z',

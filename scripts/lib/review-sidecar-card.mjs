@@ -29,6 +29,14 @@ export const cardBlockOf = md => {
   return hit;
 };
 
+/** Read-only evidence check as executed by the caller after the producer exits. */
+export const evidenceBlockOf = md => {
+  const blocks = [...md.matchAll(/```bash\n([\s\S]*?)```/g)].map(match => match[1]);
+  const check = blocks.find(block => block.startsWith('node --input-type=module - "${OCR_STDOUT:?}"'));
+  assert.ok(check, 'the card must carry the executable original-result handoff check');
+  return check;
+};
+
 // Recognition is EXACT: the invocation line is precisely `"$LOADER" "$ENTRY" \` and
 // nothing else (native round-1 finding C3 — a startsWith match silently accepted
 // corrupted forms like `"$LOADER" "$ENTRY"-broken \`, slicing a damaged card instead

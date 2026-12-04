@@ -37,6 +37,7 @@ import {
   renameSync,
   rmSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -841,6 +842,19 @@ for (const [label, mod] of twins) {
   });
 
   describe(`ocrTrustedReview (${label}) — T0/T1 binding against real temp repos`, () => {
+    it('checks the working tree without refreshing the Git index', async () => {
+      const sc = buildScenario();
+      const index = join(sc.repo, '.git', 'index');
+      const before = sha256hex(readFileSync(index));
+      // The contents stay clean, but a normal status would update the cached file metadata.
+      utimesSync(join(sc.repo, 'dep.txt'), 1_000, 1_000);
+      const result = await run(mod, sc);
+      expect(result.out.exitCode).toBe(0);
+      expect(sha256hex(readFileSync(index))).toBe(before);
+      sc.git(['status', '--porcelain=v1', '--untracked-files=no']);
+      expect(sha256hex(readFileSync(index))).not.toBe(before);
+    });
+
     it('runs the complete supported invocation with the exact native argv', async () => {
       const sc = buildScenario();
       const r = await run(mod, sc);
