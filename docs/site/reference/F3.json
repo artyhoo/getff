@@ -539,7 +539,7 @@
       },
       "extras": {
         "wired-from": [
-          "setup.d/portable-bindings.sh:261 (quoted-path-token)",
+          "setup.d/portable-bindings.sh:280 (quoted-path-token)",
           "shipped-by-path (tests/install-sh/baselines)"
         ]
       },

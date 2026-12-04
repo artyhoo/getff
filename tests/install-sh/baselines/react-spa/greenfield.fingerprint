@@ -135,7 +135,7 @@ bc53597f6a73d28624a588a52230763b478cb549948d528b98752d2a2c86887e  .agents/proced
 982e46e114efd3eab8dbed318e53bef6adb96a50191feb5c4c830d546079075a  .agents/procedures/pipeline/references/status.md
 90c71829502fe41dd5817ab56e12e2f60d1346659d4d5bc5ac5ef9dad33b1553  .agents/procedures/pipeline/templates/meta-kickoff.template.md
 e279a989947be84b0fd28929640037ed4c5753b2d7adcb158129af3fa62d129d  .agents/procedures/pipeline/templates/state.md.template
-fa964fe17439a5c8573fd1e695e9883e38097c66f248122ed3e76faf6ce2680f  .agents/procedures/reviewer/SKILL.md
+73b9fc0f8bebff6611b76690ba32593ef3ad6bb8ab495e908c72945bcedb980a  .agents/procedures/reviewer/SKILL.md
 27ce27920968c0edd0a9fffe085749219cd5ed6c13ab9eb1cb75b159c6b51e97  .agents/procedures/rule-research/SKILL.md
 db53fac8157d731adee62bded91630e59f9a89026b95da78408422bb4f957ba8  .agents/procedures/rule-tests/SKILL.md
 b9d90349ca865c1bb3ab377d94896188c9b2bce5679f222114938f7ca3dd8b46  .agents/procedures/template-audit/SKILL.md
@@ -225,7 +225,7 @@ db1dccc6bf666c28652862d477049ac159fffabb8f8a030f1d1b9a1d8be3f2c0  .ai-factory/AI
 1f0e7e83a92eea2627329840c0e1e2153939b0d8298dcb640d7ae4d06b37a9a5  .ai-factory/DESCRIPTION.template.md
 8b2f786ea6c750f06d4ee1dd880943bce4a625e138fde1059f547d1beb08c777  .ai-factory/RULES.md
 652ed1ee550c21951637c7f3590fb4c157d634547accb5076962ac00d5060e7f  .ai-factory/RULES.react-spa.md
-2339d9b315348eceb71f3b1c1d571cbd5e9b23869fcb3dc6dddf7c21ff550c7c  .ai-factory/refresh-baseline.json
+c8d7970249d8036a2609d4735e1c1a07243c1d7bb78ae8b3f10d820a5195ce4e  .ai-factory/refresh-baseline.json
 e75c48d681a7244eb63e49a02757e1c4c7ce51c350364d42fad9130aae1354f8  .ai-factory/rules/integration-rules.md
 5eb84407a3d3c81139923f1a64d060ee07cda36be349d85472dfb97e310efc32  .ai-factory/skill-context/aif-review/SKILL.md
 c00329b74abe671a913edbbe8790a946aee0d19ca861b96c263dbbcb6a590541  .ai-factory/skill-context/aif-rules-check/SKILL.md
@@ -382,7 +382,7 @@ bc53597f6a73d28624a588a52230763b478cb549948d528b98752d2a2c86887e  .claude/skills
 982e46e114efd3eab8dbed318e53bef6adb96a50191feb5c4c830d546079075a  .claude/skills/pipeline/references/status.md
 90c71829502fe41dd5817ab56e12e2f60d1346659d4d5bc5ac5ef9dad33b1553  .claude/skills/pipeline/templates/meta-kickoff.template.md
 e279a989947be84b0fd28929640037ed4c5753b2d7adcb158129af3fa62d129d  .claude/skills/pipeline/templates/state.md.template
-fa964fe17439a5c8573fd1e695e9883e38097c66f248122ed3e76faf6ce2680f  .claude/skills/reviewer/SKILL.md
+73b9fc0f8bebff6611b76690ba32593ef3ad6bb8ab495e908c72945bcedb980a  .claude/skills/reviewer/SKILL.md
 27ce27920968c0edd0a9fffe085749219cd5ed6c13ab9eb1cb75b159c6b51e97  .claude/skills/rule-research/SKILL.md
 db53fac8157d731adee62bded91630e59f9a89026b95da78408422bb4f957ba8  .claude/skills/rule-tests/SKILL.md
 b9d90349ca865c1bb3ab377d94896188c9b2bce5679f222114938f7ca3dd8b46  .claude/skills/template-audit/SKILL.md
@@ -534,7 +534,7 @@ bc53597f6a73d28624a588a52230763b478cb549948d528b98752d2a2c86887e  .zcode/skills/
 982e46e114efd3eab8dbed318e53bef6adb96a50191feb5c4c830d546079075a  .zcode/skills/pipeline/references/status.md
 90c71829502fe41dd5817ab56e12e2f60d1346659d4d5bc5ac5ef9dad33b1553  .zcode/skills/pipeline/templates/meta-kickoff.template.md
 e279a989947be84b0fd28929640037ed4c5753b2d7adcb158129af3fa62d129d  .zcode/skills/pipeline/templates/state.md.template
-fa964fe17439a5c8573fd1e695e9883e38097c66f248122ed3e76faf6ce2680f  .zcode/skills/reviewer/SKILL.md
+73b9fc0f8bebff6611b76690ba32593ef3ad6bb8ab495e908c72945bcedb980a  .zcode/skills/reviewer/SKILL.md
 27ce27920968c0edd0a9fffe085749219cd5ed6c13ab9eb1cb75b159c6b51e97  .zcode/skills/rule-research/SKILL.md
 db53fac8157d731adee62bded91630e59f9a89026b95da78408422bb4f957ba8  .zcode/skills/rule-tests/SKILL.md
 b9d90349ca865c1bb3ab377d94896188c9b2bce5679f222114938f7ca3dd8b46  .zcode/skills/template-audit/SKILL.md

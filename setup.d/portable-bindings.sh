@@ -257,10 +257,6 @@ _portable_workflow_resources() {
       _portable_copy "$file" "$PROJECT_ROOT/.agents/roles/resources/$role/$rel"
     done < <(find -L "$src" -type f -print0)
   done
-  if [ -f "$PROJECT_ROOT/.agents/roles/review-sidecar.md" ] || [ -f "$PROJECT_ROOT/.ai-factory/skill-context/aif-review/SKILL.md" ]; then
-    _portable_copy "$PKG_ROOT/scripts/getff-codex-pr-review.mjs" "$PROJECT_ROOT/scripts/getff-codex-pr-review.mjs"
-    _portable_copy "$PKG_ROOT/scripts/lib/is-main-entry.mjs" "$PROJECT_ROOT/scripts/lib/is-main-entry.mjs"
-  fi
   if [ -f "$PROJECT_ROOT/.agents/roles/docs-form-auditor.md" ]; then
     for pair in \
       'packages/core/docs/markdownlint-cli2.bundle.mjs:.agents/tools/docs/markdownlint-cli2.bundle.mjs' \
@@ -279,6 +275,10 @@ _portable_workflow_resources() {
       rel="${file#"$src"/}"
       _portable_copy "$file" "$PROJECT_ROOT/docs/site-quality/vale/$rel"
     done < <(find -L "$src" -type f -print0)
+  fi
+  if [ -f "$PROJECT_ROOT/.agents/roles/review-sidecar.md" ] || [ -f "$PROJECT_ROOT/.ai-factory/skill-context/aif-review/SKILL.md" ]; then
+    _portable_copy "$PKG_ROOT/scripts/getff-codex-pr-review.mjs" "$PROJECT_ROOT/scripts/getff-codex-pr-review.mjs"
+    _portable_copy "$PKG_ROOT/scripts/lib/is-main-entry.mjs" "$PROJECT_ROOT/scripts/lib/is-main-entry.mjs"
   fi
   if [ -f "$PROJECT_ROOT/.agents/roles/rule-researcher.md" ]; then
     for pair in \
