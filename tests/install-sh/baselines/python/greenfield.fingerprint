@@ -2,10 +2,10 @@ cb6e83191eda4a3f53913db9316b86c9d0a691c1bf8892e2c49561ec82e7a6f9  .agents/hooks/
 ad26515c3152a5733b933af1b62f8e88b7e4cc4eb9b2fa7004c2cd162920e370  .agents/hooks/inject-matching-rule.sh
 2fad642ed211c7abad08be5caa7870fc1213db6e17f6405bb412592e67d28e97  .agents/hooks/lib/hook-language.sh
 b6613dfebfbeff3c6d2a82c0d0c5a65aa2a674b81c2544a50090820effc2ed6b  .agents/hooks/lib/hook-live.sh
-d05a92207cb2964450d37e39e286efb85973a3fbd621d30309c34ef768f449cd  .agents/procedures/getff/SKILL.md
+4d5bc64d9aeb926509dea34424a64aaeaf41bff4cc8b22a52e4e6ef6fdb752f7  .agents/procedures/getff/SKILL.md
 99293bb67c78eb468e27dfdadc11de3d100ad5e54e7bb031812953aeece8d6dd  .agents/procedures/getff/references/ai-traps.md
 b2852034d5d4f9b366a5349b264e734460ba00e45880e00937f8421283da277c  .agents/procedures/getff/references/base-core.md
-0be4c377dea28cbc23de472e61f4dfce7176179204f676e5346c242cb8b1eae2  .agents/procedures/getff/references/checks-map.md
+8dd3653f65f27b1ba2111d961e2709375818011fda2d998ad663df6becd10e22  .agents/procedures/getff/references/checks-map.md
 94300a0a26f53f46355143ebfa59ae8f4f9af17febd75985651bc7f86135e03c  .agents/procedures/getff/references/doc-organization.md
 7321fe2e29112a6995c66d63812c5b920ca67657750e295feb1ed002795f74d4  .agents/procedures/getff/references/framework-context.md
 aa4eaafe04488bc92d68eef16548129c007e4894f347a476453f5dda7a893476  .agents/procedures/getff/references/overview.md
@@ -45,7 +45,7 @@ fb03a9916de1ae1e6e1731dab3e939998a90008ef79c849ee1be774c53308905  .ai-factory/AR
 1f0e7e83a92eea2627329840c0e1e2153939b0d8298dcb640d7ae4d06b37a9a5  .ai-factory/DESCRIPTION.md
 1f0e7e83a92eea2627329840c0e1e2153939b0d8298dcb640d7ae4d06b37a9a5  .ai-factory/DESCRIPTION.template.md
 49062080a90b66eaa853a548d45c5a505f3cfef86eaf1baa2d8d4bc27c9ee2fd  .ai-factory/RULES.md
-729b3e1958296794a7c09a35666c14c15d1ca6a96686d3310a9ca804660a9278  .ai-factory/refresh-baseline.json
+d88018142e77f135cee16f70becb1fcb6865aeb2f81cf0dc9b21e8597eaa8c9b  .ai-factory/refresh-baseline.json
 e75c48d681a7244eb63e49a02757e1c4c7ce51c350364d42fad9130aae1354f8  .ai-factory/rules/integration-rules.md
 5eb84407a3d3c81139923f1a64d060ee07cda36be349d85472dfb97e310efc32  .ai-factory/skill-context/aif-review/SKILL.md
 c00329b74abe671a913edbbe8790a946aee0d19ca861b96c263dbbcb6a590541  .ai-factory/skill-context/aif-rules-check/SKILL.md
@@ -57,10 +57,10 @@ ad26515c3152a5733b933af1b62f8e88b7e4cc4eb9b2fa7004c2cd162920e370  .claude/hooks/
 b6613dfebfbeff3c6d2a82c0d0c5a65aa2a674b81c2544a50090820effc2ed6b  .claude/hooks/lib/hook-live.sh
 5c8175b80279457c8f0d8c928ff7dbe0a0612f632022c23073e563cd453b6385  .claude/session-bootstrap.md
 9d81addcaa2678d4d565f17318a72d4712c5fee2a84e91b9dbe439e909119b19  .claude/settings.json
-d05a92207cb2964450d37e39e286efb85973a3fbd621d30309c34ef768f449cd  .claude/skills/getff/SKILL.md
+4d5bc64d9aeb926509dea34424a64aaeaf41bff4cc8b22a52e4e6ef6fdb752f7  .claude/skills/getff/SKILL.md
 99293bb67c78eb468e27dfdadc11de3d100ad5e54e7bb031812953aeece8d6dd  .claude/skills/getff/references/ai-traps.md
 b2852034d5d4f9b366a5349b264e734460ba00e45880e00937f8421283da277c  .claude/skills/getff/references/base-core.md
-0be4c377dea28cbc23de472e61f4dfce7176179204f676e5346c242cb8b1eae2  .claude/skills/getff/references/checks-map.md
+8dd3653f65f27b1ba2111d961e2709375818011fda2d998ad663df6becd10e22  .claude/skills/getff/references/checks-map.md
 94300a0a26f53f46355143ebfa59ae8f4f9af17febd75985651bc7f86135e03c  .claude/skills/getff/references/doc-organization.md
 7321fe2e29112a6995c66d63812c5b920ca67657750e295feb1ed002795f74d4  .claude/skills/getff/references/framework-context.md
 aa4eaafe04488bc92d68eef16548129c007e4894f347a476453f5dda7a893476  .claude/skills/getff/references/overview.md
@@ -82,10 +82,10 @@ f335376ad81b5988f2b072716938bb57c8bba1da96d998b62847900041658c6b  .getff/ruff-ba
 04a8c48d0583c1d1a59c80643c664281298b7cb3b274fe0b89ad9f602aac2585  .mcp.json
 313c33d0d688ebeecb794e721ca1d70f28c2f1777c1ba1c0433f9040f8d3efe6  .zcode/agents/rule-researcher.md
 c27d657b95119dda32befca8f2a44c7450e01b8777dc4800140a217b9f2ad2ce  .zcode/agents/rule-test-author.md
-d05a92207cb2964450d37e39e286efb85973a3fbd621d30309c34ef768f449cd  .zcode/skills/getff/SKILL.md
+4d5bc64d9aeb926509dea34424a64aaeaf41bff4cc8b22a52e4e6ef6fdb752f7  .zcode/skills/getff/SKILL.md
 99293bb67c78eb468e27dfdadc11de3d100ad5e54e7bb031812953aeece8d6dd  .zcode/skills/getff/references/ai-traps.md
 b2852034d5d4f9b366a5349b264e734460ba00e45880e00937f8421283da277c  .zcode/skills/getff/references/base-core.md
-0be4c377dea28cbc23de472e61f4dfce7176179204f676e5346c242cb8b1eae2  .zcode/skills/getff/references/checks-map.md
+8dd3653f65f27b1ba2111d961e2709375818011fda2d998ad663df6becd10e22  .zcode/skills/getff/references/checks-map.md
 94300a0a26f53f46355143ebfa59ae8f4f9af17febd75985651bc7f86135e03c  .zcode/skills/getff/references/doc-organization.md
 7321fe2e29112a6995c66d63812c5b920ca67657750e295feb1ed002795f74d4  .zcode/skills/getff/references/framework-context.md
 aa4eaafe04488bc92d68eef16548129c007e4894f347a476453f5dda7a893476  .zcode/skills/getff/references/overview.md

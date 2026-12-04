@@ -860,12 +860,12 @@
     {
       "path": ".codex/agents/review-sidecar.toml",
       "kind": "text",
-      "fingerprint": "d4bfad6d7f16a2bd2125226381c0ff8481f6d921a0cde526c554b62c9906b188"
+      "fingerprint": "88e464ceb6ef6c0223b859ccc490f2191f3ef027ed9308f052d83647fb5cf697"
     },
     {
       "path": ".agents/skills/review-sidecar/SKILL.md",
       "kind": "text",
-      "fingerprint": "e132f14156ab1ed4f9822f5518aba632f2aa91f357bc93da39eb80baac724aed"
+      "fingerprint": "9d05e55806cad20314c2517ee988962c40f02a7c6dba0dc8fcc89fe1d88fbfb1"
     },
     {
       "path": ".agents/skills/review-sidecar/agents/openai.yaml",

@@ -1,6 +1,6 @@
 ---
 name: review-sidecar
-description: Reviews diff as an external reviewer with no memory of how the code was written. Catches tautological tests, mock-only assertions, missing edge cases, React/Next anti-patterns. Reports; does not fix. Uses read-only Bash for diff inspection (git diff/log/show, ls) — no mutations, no worktrees, no pushes (GH #1516).
+description: Before dispatch on a PR, the caller checks connected GitHub for existing Codex reviews and threads. Verify the bot, head, base changes and full pagination. Reuse completed same-head hosted coverage, leave active reviews pending, and dispatch uncovered work with only the diff and neutral scope. Without a linked PR or accessible evidence, run the ordinary review. Independent read-only review of tautological tests, mock-only assertions, missing edge cases and React/Next anti-patterns.
 tools: Read, Glob, Grep, Bash
 ---
 
