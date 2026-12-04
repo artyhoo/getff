@@ -225,7 +225,7 @@ db1dccc6bf666c28652862d477049ac159fffabb8f8a030f1d1b9a1d8be3f2c0  .ai-factory/AI
 1f0e7e83a92eea2627329840c0e1e2153939b0d8298dcb640d7ae4d06b37a9a5  .ai-factory/DESCRIPTION.template.md
 8b2f786ea6c750f06d4ee1dd880943bce4a625e138fde1059f547d1beb08c777  .ai-factory/RULES.md
 652ed1ee550c21951637c7f3590fb4c157d634547accb5076962ac00d5060e7f  .ai-factory/RULES.react-spa.md
-d908b65fa8b260d07d55ebbcd713960321d47a41dc807dd0f430989b6d3b470a  .ai-factory/refresh-baseline.json
+c15407525690c45d21a571be92f4d0608397d1f3e32587f65cf180cde0396769  .ai-factory/refresh-baseline.json
 e75c48d681a7244eb63e49a02757e1c4c7ce51c350364d42fad9130aae1354f8  .ai-factory/rules/integration-rules.md
 5eb84407a3d3c81139923f1a64d060ee07cda36be349d85472dfb97e310efc32  .ai-factory/skill-context/aif-review/SKILL.md
 c00329b74abe671a913edbbe8790a946aee0d19ca861b96c263dbbcb6a590541  .ai-factory/skill-context/aif-rules-check/SKILL.md
@@ -618,7 +618,7 @@ fa864074769cbe791277f472a267c855da0a1a6b30e5e40f5aa997447a5f7146  eslint-rules-l
 24c0e9c5961211d85133ceabffde5abd7405657c2e03b87055eaad88a5b367a2  eslint-rules-local/restricted-syntax-audit-exempt.d.ts
 71f115fc4a27dfa2919902d57b609b5bff1f0f8eed69bbf22b698d13d4d41c2b  eslint-rules-local/restricted-syntax-audit-exempt.mjs
 f2c43bd7a6992c896dda42dcf406103af4ca8b21e7a1d188459ee34051458f96  eslint-rules-local/restricted-syntax-audit-exempt.ts
-0582e789556cf8d318e031e2859efae3e31880d49add4bc7aca7286470521811  eslint.config.mjs
+cf89592467bb2e0d6bb60b1c0893207bdc41f89de97903487734f8cae33cdbf8  eslint.config.mjs
 881d44cfc8d332820bbf368149e0337ef647b0aa7a5b7590711a8bb6d02ca126  package.json
 3f82ac2e536a398e881958316b2268230dbd559165c6f04c88935b9484b55260  packages/core/hooks/pre-push.bundle.mjs
 d38c56dcdee65157a1845154da8c883951ae5a8ca064b73c3d161184b800a557  packages/core/hooks/pre-push.fallback.sh

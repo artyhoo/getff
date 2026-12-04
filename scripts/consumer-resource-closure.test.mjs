@@ -192,14 +192,15 @@ test('consumer ESLint excludes only recorded delivered portable tools and still 
     '.zcode/skills/pipeline/helpers/overview.mjs',
     'scripts/check-arch-retell.mjs',
     'scripts/docs-check.mjs',
+    'scripts/getff-codex-pr-review.mjs',
     'scripts/render-terms-style.mjs',
   ];
   const userPaths = ['.agents/tools/custom.mjs', '.agents/procedures/pipeline/helpers/custom.mjs', '.agents/roles/resources/rule-researcher/custom.mjs', 'scripts/custom.mjs', 'src/violation.mjs'];
-  // Three known collector paths exercise both its explicit list and shared registry.
-  const modified = 'scripts/docs-check.mjs';
+  // Known collector paths exercise both its explicit list and shared registry.
+  const modified = ['scripts/docs-check.mjs', 'scripts/getff-codex-pr-review.mjs'];
   const overridden = '.agents/tools/validator/gate-single-token-diff.ts';
   const skipped = '.zcode/skills/pipeline/helpers/overview.mjs';
-  const protectedPaths = [modified, overridden, skipped];
+  const protectedPaths = [...modified, overridden, skipped];
   // This positive path is outside the explicit list: disabling the registry must fail.
   const registryOnly = '.agents/roles/resources/ownership-fixture/intact.mjs';
   const attempted = [...delivered, registryOnly];
@@ -213,7 +214,7 @@ test('consumer ESLint excludes only recorded delivered portable tools and still 
   ]));
   mkdirSync(join(dir, '.ai-factory'), { recursive: true });
   writeFileSync(join(dir, '.ai-factory/refresh-baseline.json'), JSON.stringify(baseline));
-  writeFileSync(join(dir, modified), 'console.log("consumer changed these bytes");\n');
+  for (const path of modified) writeFileSync(join(dir, path), 'console.log("consumer changed these bytes");\n');
   writeFileSync(join(dir, '.agents/tools/validator.override.md'), '# Consumer-owned validator directory\n');
   const source = readFileSync(join(root, 'setup.d/eslint-wire.sh'), 'utf8');
   const policy = source.match(/^_own_eslint_ignores\(\) \{[\s\S]*?^\}/m)?.[0];

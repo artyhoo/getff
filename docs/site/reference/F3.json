@@ -539,6 +539,7 @@
       },
       "extras": {
         "wired-from": [
+          "setup.d/eslint-wire.sh:442 (command-position)",
           "setup.d/portable-bindings.sh:280 (quoted-path-token)",
           "shipped-by-path (tests/install-sh/baselines)"
         ]
