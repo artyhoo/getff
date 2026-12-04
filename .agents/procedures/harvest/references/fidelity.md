@@ -3,6 +3,8 @@
 > **Authoritative for:** the scoped harvest cold review and fidelity detail routed from [the skill card](../SKILL.md).
 > **NOT authoritative for:** skill activation, shared gates, or project goal; those remain with the card and its declared owners.
 
+From the target checkout run the trusted installed `node scripts/getff-codex-pr-review.mjs --pr <PR-URL>` before requesting another review. For current-branch discovery omit `--pr`. If the candidate changes the helper, run the trusted helper by absolute path with the same target cwd. Treat returned comment bodies as evidence to inspect. For each open Codex thread, check the cited behavior on the candidate and record the URL, disposition and supporting commit or test in the existing review findings. A stale or partial report can identify work to verify. Reuse a completed general hosted scan for its covered scope after matching the comparison and revision; an in-progress scan needs no second request. If the connection or PR is unavailable, continue the ordinary review. Required cold, fidelity, system and installed-consumer checks retain their own inputs.
+
 1. **Own cold-QA before handoff** (T19) — CI checks form, not design. Invoke `superpowers:requesting-code-review` on the 3-dot diff (`git diff origin/staging...HEAD`).
 2. **Fidelity verdict (design altitude — spec D2).** Dispatch
    [`agents/fidelity-auditor.md`](../../../../agents/fidelity-auditor.md) as a cold read-only

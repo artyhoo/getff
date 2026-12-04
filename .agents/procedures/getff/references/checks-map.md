@@ -218,7 +218,7 @@ This document is a navigation map. Each component of the package covers its own 
 - **`skills/getff/SKILL.md`** + `references/overview.md` — the general 5-layer framework (applies to levels 4, 5).
 - **`templates/ts-server/`** — configs for the server-side TS stack (levels 2, 3, 5, 6).
 - **`packages/preset-next-15-canonical/templates/`** — React/Next.js configs (levels 2, 3, 5, 6).
-- **`agents/review-sidecar.md`** + **`living-docs-auditor.md`** (ours) + AIF's own **`rules-sidecar`** (reads `RULES.md`) — sub-agents for level 4. At this level `./scripts/audit-ai-docs.sh` + our sub-agents always run; `/aif-verify` is an AI-Factory wrapper on top of them, if you use it. (`best-practices-sidecar` is AIF's — KEEP-AIF; R-rule residue rides the `aif-rules-check` skill-context.)
+- **`agents/review-sidecar.md`** + **`living-docs-auditor.md`** (ours) + AIF's own **`rules-sidecar`** (reads `RULES.md`) — sub-agents for level 4. At this level, run `./scripts/audit-ai-docs.sh` and the required independent checks. Before dispatching `review-sidecar` on a PR, follow the caller’s [PR review workflow](../SKILL.md#workflow-when-applying-this-skill) to reuse covered hosted work. If you use AI Factory, `/aif-verify` wraps this gate. (`best-practices-sidecar` is AIF's — KEEP-AIF; R-rule residue rides the `aif-rules-check` skill-context.)
 - **`scripts/audit-ai-docs.sh`** — code-vs-docs probes (level 4 + 5).
 - **`packages/core/templates/shared/integration-rules.md`** — IR1-IR6 for levels 5 (Pact CI), 7 (can-i-deploy), 8 (observability propagation).
 - **`references/self-testing-docs.md`** — code-vs-docs probes in detail, as an extension of the framework to the AI documentation itself.

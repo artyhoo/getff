@@ -39,7 +39,7 @@ Every rule fits into one of five layers, each with its own enforcement mechanism
 
 These five extend in two directions:
 
-- **Down (shift-left → pre-PR)**: `./scripts/audit-ai-docs.sh` plus the `review-sidecar` / `living-docs-auditor` sub-agents, all shipped by this installer. Where an external AI-Factory runtime is present it can wrap that same gate, but it is never the gate itself — an external tool this installer does not deliver cannot be the pre-PR layer.
+- **Down (shift-left → pre-PR)**: `./scripts/audit-ai-docs.sh` plus the `review-sidecar` / `living-docs-auditor` sub-agents, all shipped by this installer. For a PR, apply workflow step 7 before dispatch. Where an external AI-Factory runtime is present it can wrap that same gate, but it is never the gate itself — an external tool this installer does not deliver cannot be the pre-PR layer.
 - **Up (shift-right → production)**: SLO-as-code (OpenSLO + Pyrra), error budgets, feature flags + observability 2.0, synthetic monitoring, chaos engineering.
 
 Plus a sideways layer:
@@ -73,6 +73,8 @@ Before selecting or copying a config, read [the template catalog](references/tem
 4. **Don't dump all 5 layers at once.** Match recommendation depth to the user's question. If they ask about pre-commit, don't lecture about chaos engineering.
 5. **For React/Next questions**, read `packages/preset-next-15-canonical/templates/eslint.config.react.mjs` in the framework checkout, or the consumer's delivered ESLint config (resolve its actual filename first); then apply Server/Client boundary rules from R12–R20.
 6. **For AI-generated code worries**, prioritize: meta-tests (Layer 2) + mutation testing (Layer 4) + AIF `review-sidecar` two-AI review pattern. These three together catch ~80% of AI-specific failures.
+7. **Before dispatching a PR review**, the caller reads existing Codex evidence. Use trusted getff intake if installed. With the plugin alone, read the PR base and head, Codex reviews, issue comments and review threads through the host’s connected GitHub tools. Verify the bot, revision, base changes and pagination. Triage open findings against the current diff and keep resolved threads as history.
+   Reuse a verified completed general hosted pass on the same head for its covered scope. Leave an active run pending. Continue ordinary review for missing, stale or partial evidence and for uncovered work, including local changes, independent test-quality checks and installed-consumer acceptance. With no linked PR, proceed directly. Give the cold reviewer only the real diff and neutral scope.
 
 ## Verification protocol — apply before publishing any config
 

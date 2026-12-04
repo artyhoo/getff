@@ -31,6 +31,23 @@ test('one core install delivers both interfaces and mandatory read-only role res
   assert.ok(!existsSync(join(dir, '.agents/procedures/docs-author/SKILL.md')), 'support data does not promote contributor workflow');
   assert.ok(!existsSync(join(dir, '.agents/tools/runtime-bridge/src/cli/park.ts')), 'factory capability stays gated');
   assert.equal(readFileSync(join(dir, '.codex/config.toml'), 'utf8'), userConfig);
+  const intake = 'scripts/getff-codex-pr-review.mjs';
+  for (const card of ['.agents/roles/review-sidecar.md', '.ai-factory/skill-context/aif-review/SKILL.md']) {
+    const instructions = readFileSync(join(dir, card), 'utf8');
+    const [caller, coldReviewer] = instructions.split('The **cold reviewer** receives only');
+    assert.match(caller, /foreground `aif-review` caller runs it before dispatching `review-sidecar`/);
+    assert.ok(caller.includes('node ' + intake), card);
+    assert.match(coldReviewer, /real diff and neutral remaining scope/);
+    assert.match(coldReviewer, /do not fetch hosted evidence/);
+    assert.match(instructions, /already connected GitHub tools/);
+  }
+  assert.deepEqual(readFileSync(join(dir, intake)), readFileSync(join(root, intake)));
+  // A consumer without GitHub CLI can still do its ordinary review.
+  r = spawnSync(process.execPath, [join(dir, intake)], {
+    cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: '' },
+  });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.equal(JSON.parse(r.stdout).status, 'unavailable');
   const checker = join(dir, 'scripts/docs-check.mjs');
   r = spawnSync('node', [checker, '--help'], { cwd: dir, encoding: 'utf8' });
   assert.equal(r.error, undefined);
@@ -175,14 +192,15 @@ test('consumer ESLint excludes only recorded delivered portable tools and still 
     '.zcode/skills/pipeline/helpers/overview.mjs',
     'scripts/check-arch-retell.mjs',
     'scripts/docs-check.mjs',
+    'scripts/getff-codex-pr-review.mjs',
     'scripts/render-terms-style.mjs',
   ];
   const userPaths = ['.agents/tools/custom.mjs', '.agents/procedures/pipeline/helpers/custom.mjs', '.agents/roles/resources/rule-researcher/custom.mjs', 'scripts/custom.mjs', 'src/violation.mjs'];
-  // Three known collector paths exercise both its explicit list and shared registry.
-  const modified = 'scripts/docs-check.mjs';
+  // Known collector paths exercise both its explicit list and shared registry.
+  const modified = ['scripts/docs-check.mjs', 'scripts/getff-codex-pr-review.mjs'];
   const overridden = '.agents/tools/validator/gate-single-token-diff.ts';
   const skipped = '.zcode/skills/pipeline/helpers/overview.mjs';
-  const protectedPaths = [modified, overridden, skipped];
+  const protectedPaths = [...modified, overridden, skipped];
   // This positive path is outside the explicit list: disabling the registry must fail.
   const registryOnly = '.agents/roles/resources/ownership-fixture/intact.mjs';
   const attempted = [...delivered, registryOnly];
@@ -196,7 +214,7 @@ test('consumer ESLint excludes only recorded delivered portable tools and still 
   ]));
   mkdirSync(join(dir, '.ai-factory'), { recursive: true });
   writeFileSync(join(dir, '.ai-factory/refresh-baseline.json'), JSON.stringify(baseline));
-  writeFileSync(join(dir, modified), 'console.log("consumer changed these bytes");\n');
+  for (const path of modified) writeFileSync(join(dir, path), 'console.log("consumer changed these bytes");\n');
   writeFileSync(join(dir, '.agents/tools/validator.override.md'), '# Consumer-owned validator directory\n');
   const source = readFileSync(join(root, 'setup.d/eslint-wire.sh'), 'utf8');
   const policy = source.match(/^_own_eslint_ignores\(\) \{[\s\S]*?^\}/m)?.[0];
