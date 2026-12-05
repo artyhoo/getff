@@ -5049,6 +5049,14 @@ aif-review 52 ac1ff1a71bcf4d1f18f71de5dfdbac4f1db8934ab83eb00ddf167a40aa71a990 4
 aif-rules-check 42 ef8609433e8fbd9ecad4fa332a78eda10c0f2bd6c43dc19ceb168550cebbf75f 38 1f3e7c3022c6f43a62517279a315471a5d171112cce145cdfb160635ec008008
 aif-rules-check 42 7d6b6061459f0939e64358447d0905329ddd4c52abd459ee8d9d201653ffb791 38 b9a59089f5cc1ec4bb3d2ce0fd554d7fb694f047f0ca3fb5005f1a405b3e2e5b
 aif-rules-check 42 27ad895b2f17b72d95f60e32eadbdc70182f99962cabbd9fd31cfd21f91fd448 38 f7c6deab98cb56e9c164bcdc76bf7c1551622bc8de391c97e94b6842feda2409
+aif-review 62 3106251f0e08b06a73313587198bf09b0c31af14ba7d52c08a9d8c193902c5d0 58 765d916798c21ea14443d8f976c8fd8d06cc61bfadd67e8ac95114333bf13a86
+aif-review 70 0a6fd2c24253e661a998318e241a379a6609b8f74dffb575715b413aac0dc24f 66 54a39c501bfb963dcc5a677ec2acc35945c1f186058d99590d2aea04ace98786
+aif-review 64 83f1dd00c313f3bb801d7e8a683e52f54881324c5fc6e5daee632adf0ed5a754 60 964a659d7a5db0bd98e8d541754fba60e2051fe989ea8c813874f665f63c0279
+aif-review 75 00a342144fc9f29d411acc4c500e94fa67fafdd3a920b42ebf969df30a92a2ef 71 c39a2e9821527a3c1dbfdf2836ea4a19202f646dd51a779b7f8f8e457bd9f87f
+aif-review 82 74fca6e15adeca5bbf12a7403999301fc998564f590d9f75b36f831975470d89 78 347468409bb70c4acdce4acf125cafccaa8979835b43a2ff7264aa0a2366a6ee
+aif-review 92 6de1a9a91552361fdcf432b95f11b650795ede405785fb367013ef8792266811 88 88b095990f8a20ec024be4075f6bb31ff17e19a2b1afeeccc74a1eafe26ba396
+aif-review 109 7fad3b43a8c04031815e6d653f028c87da00fafbbb6fbc71b719516df86a07a2 105 13b93f9477adc667594a34ab58150fd7de5dcb2a88209e7400a5ddc315aedc33
+aif-review 113 26ace4c284364f9887e07c8ab5ffb55202d803fb9d96985f2d1dbc4d0a967e76 109 b895d2fe72eeb061babe1582337b1c8883d265fcb58ef5396557d3fffdd55133
 '
 
 # install_skill_context <src> <dst>
@@ -5190,35 +5198,44 @@ _skill_context_revision_row() {
 
 # _skill_context_delivered_lines <src> <dst> — echo N and exit 0 IFF the first N lines of the
 # fence-less <dst> (CR ignored) are a whole template getff shipped: the current <src>, or any
-# registered revision of this skill. Exit 1 = not provable.
+# registered revision of this skill. When several revisions match — a template that grew by
+# appending makes an older revision a strict line-prefix of a newer one (aif-review 2026-11:
+# 42-line 478b1a62 prefixed the 62/64-line revisions, so the first-match split stranded their
+# tail lines as fake project rules) — the LONGEST provable prefix wins: every match is
+# hash-pinned to a registered shipped revision, so a longer match never absorbs consumer bytes.
+# Exit 1 = not provable.
 _skill_context_delivered_lines() {
-  local src="$1" dst="$2" lf probe total n _skill lines sha _bl _bh h
+  local src="$1" dst="$2" lf probe total n _skill lines sha _bl _bh h best=0
   lf=$(mktemp) || return 1
   probe=$(mktemp) || { rm -f "$lf"; return 1; }
   tr -d '\r' < "$dst" > "$lf"
   total=$(wc -l < "$lf" | tr -d ' ')
   n=$(wc -l < "$src" | tr -d ' ')
   if [ "$n" -gt 0 ] && [ "$n" -le "$total" ] && head -n "$n" "$lf" | cmp -s - "$src"; then
-    rm -f "$lf" "$probe"; echo "$n"; return 0
+    best=$n
   fi
   while read -r _skill lines sha _bl _bh; do
-    if [ -z "$sha" ] || [ "$lines" -gt "$total" ]; then continue; fi
+    if [ -z "$sha" ] || [ "$lines" -le "$best" ] || [ "$lines" -gt "$total" ]; then continue; fi
     head -n "$lines" "$lf" > "$probe"
     if h=$(_hash256 "$probe") && [ "$h" = "$sha" ]; then
-      rm -f "$lf" "$probe"; echo "$lines"; return 0
+      best=$lines
     fi
   done <<EOF
 $(_skill_context_revisions "$(basename "$(dirname "$dst")")")
 EOF
   rm -f "$lf" "$probe"
+  if [ "$best" -gt 0 ]; then echo "$best"; return 0; fi
   return 1
 }
 
 # _skill_context_stripped_block <dst> — echo "K L" and exit 0 IFF the fence-less <dst> holds a
 # getff block whose markers were removed: SKILL_CONTEXT_NOTE_LEAD at line K, then (after blank
-# lines) a registered body of this skill ending at line L. CR ignored.
+# lines) a registered body of this skill ending at line L. Longest registered body wins, for the
+# same reason as _skill_context_delivered_lines: an older revision's body is a line-prefix of a
+# newer one when the template grew by appending, and the first match would strand the tail. CR
+# ignored.
 _skill_context_stripped_block() {
-  local dst="$1" lf probe k start _skill _l _h bl bh h
+  local dst="$1" lf probe k start _skill _l _h bl bh h end=0 endbl=0
   lf=$(mktemp) || return 1
   probe=$(mktemp) || { rm -f "$lf"; return 1; }
   tr -d '\r' < "$dst" > "$lf"
@@ -5228,15 +5245,17 @@ _skill_context_stripped_block() {
   if [ -n "$start" ]; then
     while read -r _skill _l _h bl bh; do
       [ -n "$bh" ] || continue
+      [ "$bl" -le "$endbl" ] && continue
       sed -n "${start},$((start + bl - 1))p" "$lf" > "$probe"
       if h=$(_hash256 "$probe") && [ "$h" = "$bh" ]; then
-        rm -f "$lf" "$probe"; echo "$k $((start + bl - 1))"; return 0
+        end=$((start + bl - 1)); endbl=$bl
       fi
     done <<EOF
 $(_skill_context_revisions "$(basename "$(dirname "$dst")")")
 EOF
   fi
   rm -f "$lf" "$probe"
+  if [ "$end" -gt 0 ]; then echo "$k $end"; return 0; fi
   return 1
 }
 

@@ -244,7 +244,7 @@ _portable_framework_terms() {
 }
 
 _portable_workflow_resources() {
-  local pair src dst file rel role
+  local pair src dst file rel role review_selected=
   # Deliver only the resource closure of an already selected workflow population.
   # Supporting data never registers a contributor-only procedure as a consumer skill.
   for role in "$PROJECT_ROOT/.agents/roles/"*.md; do
@@ -277,6 +277,7 @@ _portable_workflow_resources() {
     done < <(find -L "$src" -type f -print0)
   fi
   if [ -f "$PROJECT_ROOT/.agents/roles/review-sidecar.md" ] || [ -f "$PROJECT_ROOT/.ai-factory/skill-context/aif-review/SKILL.md" ]; then
+    review_selected=1
     _portable_copy "$PKG_ROOT/scripts/getff-codex-pr-review.mjs" "$PROJECT_ROOT/scripts/getff-codex-pr-review.mjs"
     _portable_copy "$PKG_ROOT/scripts/lib/is-main-entry.mjs" "$PROJECT_ROOT/scripts/lib/is-main-entry.mjs"
   fi
@@ -293,6 +294,16 @@ _portable_workflow_resources() {
     _portable_copy "$PKG_ROOT/scripts/snapshot-for-seat.sh" "$PROJECT_ROOT/scripts/snapshot-for-seat.sh"
     _portable_copy "$PKG_ROOT/scripts/check-arch-retell.mjs" "$PROJECT_ROOT/scripts/check-arch-retell.mjs"
   fi
+  # getff-ocr-reuse C2 (core-delivery repair, root option A 2026-11-01): factory depth
+  # (aif-doctor) keeps the COMPLETE vendor tree + bridge-health — the advertised factory
+  # payload, unchanged. A selected review-sidecar or aif-review context receives only the
+  # measured import/dependency closure of vendor/src/cli/ocrTrustedReview.ts — cliEntry
+  # (arg parsing), aifHttp (statically imported profile helper) -> backend (BackendError)
+  # -> types (type-only), ocrCoverage (comparator), plus the vendor package.json (type:module
+  # ESM metadata + declared tsx peer). No factory execution CLI (park/harvest/dispatch/
+  # claim/...), dispatch hook or bridge-health is collateral-delivered to core/env.
+  # Payload selection only: same advertised entry, same vendor bytes, no second
+  # implementation (consumer-resource-closure.test.mjs gates both directions).
   if [ -f "$PROJECT_ROOT/.agents/procedures/aif-doctor/SKILL.md" ]; then
     src="$PKG_ROOT/packages/runtime-bridge/vendor"
     while IFS= read -r -d '' file; do
@@ -301,6 +312,12 @@ _portable_workflow_resources() {
     done < <(find -L "$src" -type f -print0)
     _portable_copy "$PKG_ROOT/packages/runtime-bridge/scripts/bridge-health.sh" \
       "$PROJECT_ROOT/.agents/tools/runtime-bridge/scripts/bridge-health.sh"
+  elif [ -n "$review_selected" ]; then
+    src="$PKG_ROOT/packages/runtime-bridge/vendor"
+    for rel in package.json src/cli/ocrTrustedReview.ts src/cli/cliEntry.ts \
+      src/cli/aifHttp.ts src/backend.ts src/types.ts src/ocrCoverage.ts; do
+      _portable_copy "$src/$rel" "$PROJECT_ROOT/.agents/tools/runtime-bridge/$rel"
+    done
   fi
 }
 
