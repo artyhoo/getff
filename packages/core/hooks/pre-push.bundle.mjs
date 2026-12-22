@@ -2459,9 +2459,21 @@ function lineCitationsTimeoutMs(env = process.env) {
   return Number(raw);
 }
 var HEAVY_RUNNER_TIMEOUT_MS = 6e5;
-function runCoreSuite(script) {
+function canonicalTimeoutMs(env = process.env) {
+  const raw = env["PREPUSH_CANONICAL_TIMEOUT_MS"]?.trim() ?? "";
+  return /^[1-9]\d*$/.test(raw) ? Number(raw) : DEFAULT_TIMEOUT_MS;
+}
+function runCoreSuite(script, timeoutMs) {
   const runner = process.env["PREPUSH_HEAVY_RUNNER"]?.trim();
-  if (!runner) return run("npm", ["--prefix", CORE, "run", script]);
+  if (!runner) {
+    if (timeoutMs === void 0)
+      return run("npm", ["--prefix", CORE, "run", script]);
+    return runCheck("npm", ["--prefix", CORE, "run", script], {
+      cwd: REPO_ROOT,
+      env: scrubbedHookEnv(),
+      timeoutMs
+    });
+  }
   const r = runCheck(runner, ["npm", "run", script], {
     cwd: CORE,
     timeoutMs: HEAVY_RUNNER_TIMEOUT_MS,
@@ -2484,10 +2496,17 @@ function runCoreSuite(script) {
 function canonicalSourceSection() {
   if (!existsSync4(resolve2(REPO_ROOT, "scripts/canonical-agents-map.json")))
     return;
-  const r = runCoreSuite("test:canonical");
+  const timeoutMs = canonicalTimeoutMs();
+  const r = runCoreSuite("test:canonical", timeoutMs);
   if (r.notFound) {
     die(
       "\u274C npm/npx not found. Install Node.js to enable canonical source tests."
+    );
+  }
+  if (r.timedOut) {
+    die(
+      `\u274C canonical source-contract tests did not finish within ${timeoutMs / 1e3} s (timed out or was terminated) \u2014 NOT green. Set PREPUSH_CANONICAL_TIMEOUT_MS higher if the machine is slow; a check that did not finish did not pass`,
+      r
     );
   }
   if (r.exitCode !== 0)
@@ -3205,6 +3224,7 @@ export {
   SHIPPED_SKILL_SLUGS,
   VALID_OWNERS,
   activeSections,
+  canonicalTimeoutMs,
   composeSections,
   isFrameworkShippedMarkdown,
   isKickoffPublicationPush,
