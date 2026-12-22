@@ -51,7 +51,7 @@
     "nvmrc-ci-drift.test.sh": 1,
     "pre-merge-local-delivery.test.sh": 2,
     "python-agent-surface-refresh.test.sh": 10,
-    "python-entry-lane.test.sh": 25,
+    "python-entry-lane.test.sh": 24,
     "python-rules-lock.test.sh": 18,
     "r2-auto-wire.test.sh": 1,
     "r2-glob-reach.test.sh": 4,

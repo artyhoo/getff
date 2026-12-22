@@ -142,5 +142,5 @@ can see it.
 - **The `cargo` and `go` lanes.** They deliver a curated four-skill surface — `getff`,
   `tool-bootstrapping`, `rule-research`, `rule-tests` — plus two rule agents, but never
   the env roster this guide adds: the dispatcher exits each toolchain lane before the
-  skills layer (`install.sh:733-745`), whatever profile flag you pass. `/rule-research`
+  skills layer (`install.sh:742-754`), whatever profile flag you pass. `/rule-research`
   and `/rule-tests` are there; `/arch` and the other four are not.

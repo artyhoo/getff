@@ -1486,7 +1486,7 @@ describe('Principle 46 — D29 reference generator arms (spec §8)', () => {
   // Root097c MAJOR DOCS001-EXT-DELIVERY-SCOPE: the three depth-gated members (B:harvest,
   // D:precompact-residue, D:inject-handoff-on-compact) ship ONLY where the install
   // dispatcher actually reaches setup.d/10-skills.sh — the npm stacks. python/cargo/go
-  // dispatch to their own lane bodies and exit before the layer loop (install.sh:733-745),
+  // dispatch to their own lane bodies and exit before the layer loop (install.sh:742-754),
   // so no depth flag delivers them there. The arms below pin: (a) the live classification
   // carries the known npm stacks scope, (b) no thin lane ever leaks into a gated member's
   // stacks — the stale «EVERY lane» classification these arms replace is RED by (b),
@@ -1570,7 +1570,7 @@ describe('Principle 46 — D29 reference generator arms (spec §8)', () => {
       const leak = (m?.shipsTo?.stacks ?? []).filter((s) => THIN.includes(s));
       expect(
         leak,
-        `${key} claims thin-lane delivery (${leak.join(', ')}) — the dispatcher exits python/cargo/go before 10-skills.sh (install.sh:733-745), so an every-lane classification here is the DOCS001-EXT-DELIVERY-SCOPE regression`,
+        `${key} claims thin-lane delivery (${leak.join(', ')}) — the dispatcher exits python/cargo/go before 10-skills.sh (install.sh:742-754), so an every-lane classification here is the DOCS001-EXT-DELIVERY-SCOPE regression`,
       ).toEqual([]);
     }
     // Independent re-derivation from the fingerprints themselves: the residue pair is the

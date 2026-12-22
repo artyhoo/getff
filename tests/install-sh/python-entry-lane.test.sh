@@ -950,7 +950,20 @@ grep -q -- '--profile' <<<"$out" \
 rm -rf "$P18"
 
 P18=$(py_fixture)
-( cd "$P18" && bash "$INSTALL" python --profile factory < /dev/null > /dev/null 2>&1 )
+out=$( cd "$P18" && bash "$INSTALL" python --profile factory < /dev/null 2>&1 ); rc=$?
+[ "$rc" -eq 0 ] && grep -qF 'Python profile: factory (curated)' <<<"$out" \
+  && grep -qF 'getff, tool-bootstrapping, rule-research, rule-tests' <<<"$out" \
+  && grep -qF 'rule-researcher, rule-test-author' <<<"$out" \
+  && ok "(18b) factory summary names the effective profile and curated roster" \
+  || bad "(18b) factory summary omits the effective profile or curated roster (exit $rc)"
+grep -qF '/intent and /arch are unavailable in the Python lane' <<<"$out" \
+  && grep -qF 'separate planning directory' <<<"$out" \
+  && grep -qF 'generic --profile factory' <<<"$out" \
+  && ok "(18b) factory summary names unavailable workflows and a separate planning route" \
+  || bad "(18b) factory summary omits unavailable workflows or the planning route"
+[ ! -e "$P18/.agents/skills/intent/SKILL.md" ] && [ ! -e "$P18/.agents/skills/arch/SKILL.md" ] \
+  && ok "(18b) Python factory does not pretend to deliver intent or arch cards" \
+  || bad "(18b) Python factory unexpectedly delivered intent or arch"
 [ -f "$P18/$_P18_SC" ] \
   && ok "(18b) --profile factory ships the AIF skill-context override (20-agents.sh parity)" \
   || bad "(18b) --profile factory shipped no $_P18_SC — the factory depth never reached the lane"
@@ -961,6 +974,15 @@ P18=$(py_fixture)
 [ ! -e "$P18/$_P18_SC" ] \
   && ok "(18c) paired negative: --profile core ships no factory-gated skill-context" \
   || bad "(18c) --profile core shipped $_P18_SC — the gate is constant-true, (18b) proves nothing"
+rm -rf "$P18"
+
+P18=$(py_fixture)
+out=$( cd "$P18" && bash "$INSTALL" python < /dev/null 2>&1 ); rc=$?
+[ "$rc" -eq 0 ] && ! grep -qF 'Python profile: factory (curated)' <<<"$out" \
+  && [ ! -e "$P18/.agents/skills/intent/SKILL.md" ] && [ ! -e "$P18/.agents/skills/arch/SKILL.md" ] \
+  && [ ! -e "$P18/$_P18_SC" ] \
+  && ok "(18d) default Python install keeps its roster and has no factory-only message or context" \
+  || bad "(18d) default Python install changed (exit $rc)"
 rm -rf "$P18"
 
 # ── (19) one-button W2 — the project-checks record: probe at install, arm only if green ───────────
