@@ -236,6 +236,50 @@ describe('entryId filesystem safety — traversal/clobber shapes REFUSED before 
 describe('rule-bootstrap-cli --from-practice — real CLI invocation', () => {
   const CLI = join(REPO_ROOT, 'packages/core/install/rule-bootstrap-cli.ts');
 
+  it.each(['ordinary', 'with space'])('renders identical rule and provenance for equivalent roots in %s paths', { timeout: 120_000 }, (name) => {
+    const parent = freshConsumer();
+    const consumer = join(parent, name);
+    mkdirSync(consumer);
+    const rule = renderedPathOf(consumer);
+    const fragment = join(consumer, '.ai-factory', 'synthesizer-output', 'generation-context', 'python', `${RULE_ID}.json`);
+    const invoke = (root: string) => spawnSync(
+      tsxBin(), [CLI, '--strict', '--from-practice', PRACTICE_FIXTURE, '--consumer-root', root],
+      { cwd: consumer, encoding: 'utf8' },
+    );
+
+    const absolute = invoke(consumer);
+    expect(absolute.status, absolute.stderr).toBe(0);
+    const expectedRule = readFileSync(rule, 'utf8');
+    const expectedFragment = readFileSync(fragment, 'utf8');
+    expect(expectedRule).toBe(readFileSync(RENDERED_FIXTURE, 'utf8'));
+    expect(JSON.parse(expectedFragment).provenance.length).toBeGreaterThan(0);
+    rmSync(rule);
+    rmSync(fragment);
+
+    const relative = invoke('.');
+    expect(relative.status, relative.stderr).toBe(0);
+    expect(readFileSync(rule, 'utf8')).toBe(expectedRule);
+    expect(readFileSync(fragment, 'utf8')).toBe(expectedFragment);
+  });
+
+  it.each(['../../pwned', 'evil/nested', 'absolute'])('refuses unsafe id %s before any output with a relative root', { timeout: 120_000 }, (entryId) => {
+    const consumer = freshConsumer();
+    const records = join(consumer, 'records');
+    mkdirSync(records);
+    const practice = JSON.parse(readFileSync(PRACTICE_FIXTURE, 'utf8')) as Record<string, unknown>;
+    writeFileSync(join(records, 'a.practice.json'), JSON.stringify(practice));
+    writeFileSync(join(records, 'b.practice.json'), JSON.stringify({ ...practice, entryId: entryId === 'absolute' ? join(consumer, 'pwned') : entryId }));
+    const result = spawnSync(
+      tsxBin(), [CLI, '--strict', '--from-practice', records, '--consumer-root', '.'],
+      { cwd: consumer, encoding: 'utf8' },
+    );
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/unsafe practice entryId/);
+    expect(existsSync(join(consumer, '.getff', 'rules-research'))).toBe(false);
+    expect(existsSync(join(consumer, '.ai-factory', 'synthesizer-output'))).toBe(false);
+    expect(existsSync(join(consumer, 'pwned.yml'))).toBe(false);
+  });
+
   // @arm:B2:pos value-guard-containment (CLI-seam positive control: the committed
   // safe-slug record renders end-to-end through the real entrypoint with exit 0 —
   // pairs the non-zero traversal refusal below)
