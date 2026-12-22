@@ -287,7 +287,7 @@ ca3a01dd24b38f1dc4d6518b9bd51560786984ab0b556203afe277587d0483fe  .agents/rules/
 48367afbaa4ea0716ca25b423de22d2eab4b5debbc904f4358af82b086a2471f  .agents/rules/seat-lifecycle.md
 982d48425246d4ff15a465762e41d4a79a77c2d266804fbcd8c45d1ca331e556  .agents/rules/skill-description-quality.md
 a34ac2c0c3eef3dfb79ddde9c64d88c7fe8b77a61c50e3ff8262ba84da366908  .agents/rules/source-before-shape.md
-b978f84d21d45f2559e653dba85d2fefd98cf94ddc14925e3f01e4ee4eb62a23  .agents/rules/zcode-parity-doctrine.md
+dd0f5b716471a5c15804465e388b1e9a33261c40162bfbaae7e92fb4db7630f8  .agents/rules/zcode-parity-doctrine.md
 39800b97c0b811b174ddd3952c6a92697b47f48ff3a211f2c07f40639d9cfe8c  .agents/session-bootstrap.md
 346653a9c2e653bc14ce0bba656c7721a7126d8dcc9737feea167f98d0ed2b40  .claude/hooks/adopt-orchestrator-prompts.sh
 7696317e5c560f3d245a8dd2e5fc8cd4ffade6b930da1f1f50b1b4bb76ac7a5f  .claude/hooks/apply-husky-patch-gate.sh
