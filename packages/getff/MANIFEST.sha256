@@ -921,7 +921,7 @@ fb256dec1a71fb95fc4fe1897b75daebe249d86e46472fd33e39af34390b9012  packages/core/
 588c0f95a3eff0780d9c053aecf14d4228080b36aa6265dc4b12e9bfe4b39033  packages/core/hooks/host-verify.test.ts
 adc7cb66cc3ef2f0334c97ff825a2751d9aa8014bb75594ec4d84ff0d4a7c6eb  packages/core/hooks/husky-self-delegate.test.ts
 9315dfd9b21884c59e6577b57580b49308c046aad95f923e2ee9346e0de8c74a  packages/core/hooks/inject-handoff-on-compact.test.ts
-21a7ee10889c380a23ec98e7fbdda0bcf0889823f3ac5fe0a22214c54bdf30c8  packages/core/hooks/inject-matching-rule.test.ts
+de04a2f55b282de449e833b1ae49d971091867aad27d14f1e7e49e12d2175719  packages/core/hooks/inject-matching-rule.test.ts
 7191697384c4a7f397d4cfa9ab652ccd72f7cdf8c5d4795520eacf3b5d28e051  packages/core/hooks/inject-memory-codification.test.ts
 181f1e88a55c456b58787235b27ed3d30b82affc5fa8c3859a485107d098ebf3  packages/core/hooks/inject-project-digest.test.ts
 f7b9ae999c9f73d2bf6ad3dc9945ae6cd68784233039b6de7e0b7257b710428e  packages/core/hooks/inject-session-bootstrap.test.ts

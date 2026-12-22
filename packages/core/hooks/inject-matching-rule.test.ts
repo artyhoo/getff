@@ -790,6 +790,9 @@ exec "$REAL_MKDIR" "$@"
 `, { mode: 0o755 });
     try {
       const s = uniq();
+      // The fault models mkdir reporting failure *after* another creator made the root.
+      // Establish that precondition before starting any process, regardless of scheduling.
+      mkdirSync(join(c.env.TMPDIR, `cc-rule-injector-${s}`));
       const env = { ...c.env, REAL_MKDIR: realMkdir, PATH: `${bin}:${process.env.PATH}` };
       const outs = await Promise.all(Array.from({ length: 8 }, () => runHookAsync(edit('src/a.ts', s), env)));
       expect(outs.filter(o => o !== '').length).toBe(1);

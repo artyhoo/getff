@@ -149,7 +149,7 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - name: Install locked workspace tools for mutation runner fixtures
-        run: npm ci --silent
+        run: npm ci
 
       - name: "Mutation runner root-resolution self-tests (issue 1459: worktree-under-hook + plain-clone + direct-invocation arms)"
         # Live-fire: real bare remote + linked worktree + pre-push hook + a real push.
@@ -2761,7 +2761,7 @@ jobs:
       - name: Install packages/core deps
         run: npm ci --prefix packages/core --silent
       - name: Install workspace deps (lockfile-exact)
-        run: npm ci --silent
+        run: npm ci
       - name: Run ships-manifest marking gate paired-negative (Arm A)
         run: bash scripts/check-ships-manifest.test.sh
       - name: ships-manifest marking gate (every skill/hook/rule/agent/setting/mcp/docs-gate script marked)
@@ -3084,7 +3084,7 @@ jobs:
           node-version: '22'
           cache: npm
       - name: Install locked workspace dependencies
-        run: npm ci --silent
+        run: npm ci
       - name: Run principles meta-tests
         run: npm --prefix packages/core run test:principles
       - name: Run kickoff hook and park-contract readers
