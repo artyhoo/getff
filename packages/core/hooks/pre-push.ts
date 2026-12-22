@@ -47,7 +47,11 @@ import { fileURLToPath } from 'node:url';
 // the bundle's `external` list. Since trigger build S3 that list is ONE module long:
 // cmd-script-liveness ships to consumers (owner `both`), so it is statically
 // imported and INLINED into the bundle like every other consumer-visible check.
-import { runCheck, type CheckResult } from './utils/run-check.ts';
+import {
+  DEFAULT_TIMEOUT_MS,
+  runCheck,
+  type CheckResult,
+} from './utils/run-check.ts';
 import {
   runPriorArtCheck,
   loadSsotIds,
@@ -2279,9 +2283,24 @@ export function lineCitationsTimeoutMs(
 // includes a dependency install (measured 56 s) on top of the suite.
 const HEAVY_RUNNER_TIMEOUT_MS = 600_000;
 
-function runCoreSuite(script: string): CheckResult {
+export function canonicalTimeoutMs(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  const raw = env['PREPUSH_CANONICAL_TIMEOUT_MS']?.trim() ?? '';
+  return /^[1-9]\d*$/.test(raw) ? Number(raw) : DEFAULT_TIMEOUT_MS;
+}
+
+function runCoreSuite(script: string, timeoutMs?: number): CheckResult {
   const runner = process.env['PREPUSH_HEAVY_RUNNER']?.trim();
-  if (!runner) return run('npm', ['--prefix', CORE, 'run', script]);
+  if (!runner) {
+    if (timeoutMs === undefined)
+      return run('npm', ['--prefix', CORE, 'run', script]);
+    return runCheck('npm', ['--prefix', CORE, 'run', script], {
+      cwd: REPO_ROOT,
+      env: scrubbedHookEnv(),
+      timeoutMs,
+    });
+  }
   // Same scrubbed boundary as run(): the runner is a child like any other, and a
   // runner that re-roots onto a mirror still runs fixture git there — an inherited
   // GIT_DIR from the invoking worktree would re-target those into THIS checkout
@@ -2329,10 +2348,19 @@ function runCoreSuite(script: string): CheckResult {
 function canonicalSourceSection(): void {
   if (!existsSync(resolve(REPO_ROOT, 'scripts/canonical-agents-map.json')))
     return;
-  const r = runCoreSuite('test:canonical');
+  const timeoutMs = canonicalTimeoutMs();
+  const r = runCoreSuite('test:canonical', timeoutMs);
   if (r.notFound) {
     die(
       '❌ npm/npx not found. Install Node.js to enable canonical source tests.',
+    );
+  }
+  if (r.timedOut) {
+    die(
+      `❌ canonical source-contract tests did not finish within ${timeoutMs / 1000} s ` +
+        '(timed out or was terminated) — NOT green. ' +
+        'Set PREPUSH_CANONICAL_TIMEOUT_MS higher if the machine is slow; a check that did not finish did not pass',
+      r,
     );
   }
   if (r.exitCode !== 0)

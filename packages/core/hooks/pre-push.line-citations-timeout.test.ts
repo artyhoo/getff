@@ -108,3 +108,132 @@ describe('lineCitationsTimeoutMs', () => {
     });
   }
 });
+
+import { vi, afterEach } from 'vitest';
+import * as runner from './utils/run-check.ts';
+import { canonicalTimeoutMs, SECTIONS } from './pre-push.ts';
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('canonical timeout budget', () => {
+  it('defaults when unset and accepts positive integers', () => {
+    expect(canonicalTimeoutMs({})).toBe(120_000);
+    expect(canonicalTimeoutMs({ PREPUSH_CANONICAL_TIMEOUT_MS: ' 500 ' })).toBe(
+      500,
+    );
+  });
+  for (const bad of ['0', '-5', 'abc', '', '1.5', '0500']) {
+    it(`defaults for ${JSON.stringify(bad)}`, () => {
+      expect(canonicalTimeoutMs({ PREPUSH_CANONICAL_TIMEOUT_MS: bad })).toBe(
+        120_000,
+      );
+    });
+  }
+});
+
+describe('canonical section', { timeout: 30_000 }, () => {
+  function runHook(body: string, timeout = '500') {
+    const dir = mkdtempSync(join(tmpdir(), 'canonical-timeout-'));
+    try {
+      writeFileSync(join(dir, 'npm'), `#!/bin/sh\n${body}\n`);
+      chmodSync(join(dir, 'npm'), 0o755);
+      return spawnSync(process.execPath, ['--import', 'tsx/esm', HOOK], {
+        cwd: CORE,
+        input: '',
+        encoding: 'utf8',
+        timeout: 20_000,
+        env: {
+          ...process.env,
+          PREPUSH_ONLY: 'canonical-source',
+          PREPUSH_HEAVY_RUNNER: '',
+          PREPUSH_CANONICAL_TIMEOUT_MS: timeout,
+          PATH: `${dir}:${process.env.PATH ?? ''}`,
+        },
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  it('blocks timeout with the budget and actionable diagnostics', () => {
+    const result = runHook('exec sleep 10');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(
+      /canonical source-contract tests did not finish within 0\.5 s/,
+    );
+    expect(result.stderr).toMatch(/NOT green/);
+    expect(result.stderr).toMatch(/PREPUSH_CANONICAL_TIMEOUT_MS/);
+    expect(result.stderr).toMatch(/a check that did not finish did not pass/);
+    expect(result.stderr).not.toMatch(/canonical source-contract tests failed/);
+  });
+  it('preserves the real failure diagnostic', () => {
+    const result = runHook('exit 1', '30000');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      'canonical source-contract tests failed — fix before push',
+    );
+    expect(result.stderr).not.toMatch(/did not finish/);
+  });
+});
+
+describe('other core suite budgets', () => {
+  for (const [id, script] of [
+    ['principles-meta', 'test:principles'],
+    ['ir-meta', 'test:ir'],
+    ['backends-meta', 'test:backends'],
+    ['composition-meta', 'test:composition'],
+  ]) {
+    it(`${script} retains the default`, async () => {
+      const spy = vi
+        .spyOn(runner, 'runCheck')
+        .mockReturnValue({
+          exitCode: 0,
+          stdout: '',
+          stderr: '',
+          timedOut: false,
+          notFound: false,
+        });
+      vi.stubEnv('PREPUSH_HEAVY_RUNNER', '');
+      vi.stubEnv('PREPUSH_CANONICAL_TIMEOUT_MS', '500');
+      try {
+        await SECTIONS.find((section) => section.id === id)!.run({} as never);
+        expect(spy).toHaveBeenCalledOnce();
+        expect(spy.mock.calls[0]![1]).toEqual([
+          '--prefix',
+          CORE,
+          'run',
+          script,
+        ]);
+        expect(
+          spy.mock.calls[0]![2]?.timeoutMs ?? runner.DEFAULT_TIMEOUT_MS,
+        ).toBe(120_000);
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+  }
+});
+
+it('the heavy runner keeps its own budget for canonical tests', async () => {
+  const spy = vi
+    .spyOn(runner, 'runCheck')
+    .mockReturnValue({
+      exitCode: 0,
+      stdout: '',
+      stderr: '',
+      timedOut: false,
+      notFound: false,
+    });
+  vi.stubEnv('PREPUSH_HEAVY_RUNNER', '/runner');
+  vi.stubEnv('PREPUSH_CANONICAL_TIMEOUT_MS', '500');
+  try {
+    await SECTIONS.find((section) => section.id === 'canonical-source')!.run(
+      {} as never,
+    );
+    expect(spy).toHaveBeenCalledOnce();
+    expect(spy.mock.calls[0]![0]).toBe('/runner');
+    expect(spy.mock.calls[0]![1]).toEqual(['npm', 'run', 'test:canonical']);
+    expect(spy.mock.calls[0]![2]?.timeoutMs).toBe(600_000);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
