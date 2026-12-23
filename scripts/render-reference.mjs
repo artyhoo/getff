@@ -130,7 +130,7 @@ const D_ALLOWLIST = ['_zcode-emit', 'run-hook.cmd', 'lang', 'lib'];
 
 /** Depth-gated conditional delivery (setup.d/10-skills.sh) — npm-lane-only, NOT every lane.
  *  The gates below fire only where the install dispatcher actually reaches the 10-skills
- *  layer, and it does so only on the npm stacks: install.sh:733-745 dispatches python/
+ *  layer, and it does so only on the npm stacks: install.sh:742-754 dispatches python/
  *  cargo/go to their own lane bodies (`do_*_lane; exit 0`) BEFORE the layer loop, and those
  *  lanes get the curated 4-skill/2-role surface (lib.sh `_lane_deliver_agent_surface`)
  *  instead — so no depth flag (`--profile env|factory`, `--with-aif-suite`) ever delivers

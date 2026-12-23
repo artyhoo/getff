@@ -430,6 +430,15 @@ do_python_lane() {
   # The lane exits before 99-finalize, so it prints its own NOT-wired summary (Q4.7).
   print_not_wired
   echo ""
+  if [ "${PROFILE:-core}" = "factory" ]; then
+    echo "  Python profile: factory (curated)"
+    echo "  Skills: getff, tool-bootstrapping, rule-research, rule-tests"
+    echo "  Agents: rule-researcher, rule-test-author"
+    echo "  /intent and /arch are unavailable in the Python lane."
+    echo "  For those workflows, use a separate planning directory (not the Python project):"
+    printf '    cd /path/to/separate-planning-directory && bash %q generic --profile factory\n' "$PKG_ROOT/install.sh"
+    echo ""
+  fi
   echo "✅ getff Python toolchain + agent surface ${REFRESH:+re-}delivery complete."
 }
 
@@ -650,8 +659,8 @@ elif [ -n "$WITH_AIF_SUITE" ] && [ "$PROFILE" != "factory" ]; then
 fi
 # No --profile flag at all → TTY menu (interactive human) or non-TTY default.
 # The TTY menu is the HUMAN surface. The non-interactive contract used everywhere
-# else in this script (--full/-y at install.sh:690 take `generic` instead of showing
-# the stack menu; --full/--dry-run at :511 claim the detected python/cargo/go
+# else in this script (--full/-y at install.sh:699 take `generic` instead of showing
+# the stack menu; --full/--dry-run at :520 claim the detected python/cargo/go
 # lane without a prompt) MUST also skip this menu. Otherwise `bash /tmp/getff/setup
 # -y <stack>` attached to a terminal — the exact invocation the INSTALL-FOR-AI.md
 # prompt tells an AI to run (its `setup -y <detected-stack>` line) — hangs on
@@ -696,7 +705,7 @@ if [ -z "$PROFILE" ]; then
     # the env/factory arms of do_refresh carry a presence clause, so with PROFILE=core
     # a refresh updates whatever tiers are already on disk and creates none. Defaulting
     # a refresh to `env` would silently deepen a consumer who deliberately chose core —
-    # exactly what install.sh:1028 already forbids for the factory arm. A consumer who
+    # exactly what install.sh:1037 already forbids for the factory arm. A consumer who
     # wants the new default on an existing install asks for it: `--refresh --profile env`.
     if [ -n "$REFRESH" ]; then
       PROFILE="core"
@@ -1295,7 +1304,7 @@ do_refresh() {
   # deliver the script on a core --refresh — the #1334 depth-boundary defect class (see the #931
   # run-mutation and worktree-scripts gated arms for the precedent). Same uniform gate as every
   # depth-gated arm: the delivery site's own profile predicate OR presence on disk (prior
-  # opt-in) — with PROFILE defaulting to core on --refresh (install.sh:700-702), the presence
+  # opt-in) — with PROFILE defaulting to core on --refresh (install.sh:709-711), the presence
   # clause is what keeps an installed tier updated.
   # Sources stay at root scripts/ AS-IS (RI-4: session-bus v2 §9, pre-push.ts:2427-2430).
   #

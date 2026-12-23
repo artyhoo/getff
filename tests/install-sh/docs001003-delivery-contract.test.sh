@@ -22,7 +22,7 @@
 #   G3  ./setup -y --profile factory AND legacy ./setup -y --with-aif-suite — factory roster
 #       incl. intent, harvest, residue pair, run-local-ci-sweep.sh; gate still unarmed.
 #   G4  python/cargo/go lanes at ALL FOUR dispatcher depths (core/env/factory/legacy) —
-#       install.sh:733-745 exits the toolchain body BEFORE the npm skills layer: the
+#       install.sh:742-754 exits the toolchain body BEFORE the npm skills layer: the
 #       curated 4-skill/2-agent surface + project .mcp.json + fenced AGENTS.md +
 #       .ai-factory/ + lane scripts arrive, and NO npm env/factory roster, residue pair
 #       or ci-sweep lands even at factory depth (the flag resolves — "[profile] factory"
@@ -358,7 +358,7 @@ for arm in factory suite; do
   common_agent_surface
 done
 
-echo "── G4: python/cargo/go at ALL FOUR depths — early-exit truth (install.sh:733-745) ──"
+echo "── G4: python/cargo/go at ALL FOUR depths — early-exit truth (install.sh:742-754) ──"
 for lane in python cargo go; do
   for depth in core env legacy factory; do
     FIX=$(new_fixture "g4-$lane-$depth" "$lane"); LBL="G4-$lane-$depth"

@@ -190,7 +190,7 @@
       "extras": {
         "wired-from": [
           "packages/core/hooks/pre-push.ts:2438 (spawn-argument)",
-          "install.sh:1309 (quoted-path-token)"
+          "install.sh:1318 (quoted-path-token)"
         ]
       },
       "example": null
@@ -422,8 +422,8 @@
       "extras": {
         "wired-from": [
           "setup.d/85-worktree-scripts.sh:51 (quoted-path-token)",
-          "install.sh:1341 (quoted-path-token)",
-          "install.sh:1343 (for-in-list)",
+          "install.sh:1350 (quoted-path-token)",
+          "install.sh:1352 (for-in-list)",
           "scripts/getff-work.sh:75 (quoted-path-token, closure)",
           "shipped-by-path (tests/install-sh/baselines)"
         ]
@@ -566,7 +566,7 @@
       "extras": {
         "wired-from": [
           "setup.d/85-worktree-scripts.sh:54 (quoted-path-token)",
-          "install.sh:1343 (for-in-list)",
+          "install.sh:1352 (for-in-list)",
           "shipped-by-path (tests/install-sh/baselines)"
         ]
       },
@@ -614,7 +614,7 @@
         "wired-from": [
           ".claude/settings.json:1 (json-value:quoted-path-token)",
           "setup.d/85-worktree-scripts.sh:53 (quoted-path-token)",
-          "install.sh:1343 (for-in-list)",
+          "install.sh:1352 (for-in-list)",
           ".agents/hooks/adopt-orchestrator-prompts.sh:68 (quoted-path-token)",
           ".agents/hooks/adopt-orchestrator-prompts.sh:70 (quoted-path-token)",
           ".agents/hooks/worktree-setup.sh:164 (quoted-path-token)",
@@ -828,11 +828,11 @@
           "setup.d/10-skills.sh:188 (quoted-path-token)",
           "setup.d/10-skills.sh:189 (quoted-path-token)",
           "setup.d/10-skills.sh:190 (quoted-path-token)",
-          "install.sh:1314 (quoted-path-token)",
-          "install.sh:1315 (quoted-path-token)",
-          "install.sh:1316 (quoted-path-token)",
-          "install.sh:1317 (quoted-path-token)",
-          "install.sh:1318 (quoted-path-token)",
+          "install.sh:1323 (quoted-path-token)",
+          "install.sh:1324 (quoted-path-token)",
+          "install.sh:1325 (quoted-path-token)",
+          "install.sh:1326 (quoted-path-token)",
+          "install.sh:1327 (quoted-path-token)",
           "scripts/run-local-ci-sweep.sh:1202 (command-substitution, closure)"
         ]
       },
@@ -883,7 +883,7 @@
       "extras": {
         "wired-from": [
           "setup.d/85-worktree-scripts.sh:52 (quoted-path-token)",
-          "install.sh:1343 (for-in-list)",
+          "install.sh:1352 (for-in-list)",
           ".agents/hooks/worktree-setup.sh:73 (quoted-path-token)",
           ".agents/hooks/worktree-setup.sh:118 (quoted-path-token)",
           "scripts/create-worktree.sh:87 (quoted-path-token, closure)",

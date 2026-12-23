@@ -146,7 +146,7 @@ session start must never break the session start.
   deeper — or any `--with-aif-suite` install — do receive the writer itself on the npm
   lanes: `setup.d/10-skills.sh:457` copies `precompact-residue.sh` into `.claude/hooks/`,
   and this hook ships on the same gate. The toolchain lanes never reach that gate:
-  `install.sh:733-745` runs each of them as its own lane body and exits before the skills
+  `install.sh:742-754` runs each of them as its own lane body and exits before the skills
   layer, delivering the curated four-skill surface instead (`setup.d/lib.sh:2107`). That
   is why the card's delivery row carries only the CC-only marker.
 - Paired test: `packages/core/hooks/inject-handoff-on-compact.test.ts` — its opening line

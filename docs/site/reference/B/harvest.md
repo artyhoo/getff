@@ -59,7 +59,7 @@ The card says `ships-to: factory`: the skill installs when you pass `--profile f
 or `--with-aif-suite` — and only on the four npm [lanes](../../terms.md#lane) the card
 names (react-native, react-next, react-spa, ts-server). The install dispatcher runs each
 toolchain lane as its own lane body and exits before the skills layer is ever reached
-(`install.sh:733-745`), so a Python, Cargo or Go project never receives this skill at any
+(`install.sh:742-754`), so a Python, Cargo or Go project never receives this skill at any
 depth — those lanes get the curated four-skill surface instead (`setup.d/lib.sh:2107`).
 `setup.d/10-skills.sh:179` copies the whole factory roster on that gate, wherever the
 layer is reached. No captured install fingerprint is a factory-depth capture — harvest
@@ -126,7 +126,7 @@ CI-only, and the skill says so: whole-tree Markdown checks are not in the local 
 - The list of `factory` skills (six members, `intent` sixth) is line 65 of `setup.d/lib.sh`. The loop that copies
   them runs only for `factory` or `--with-aif-suite`: `setup.d/10-skills.sh`, lines 179
   to 183.
-- The npm-lane-only scope: `install.sh`, lines 733 to 745, dispatches the python, cargo
+- The npm-lane-only scope: `install.sh`, lines 742 to 754, dispatches the python, cargo
   and go lanes to their own lane bodies and exits before the layer loop runs; the curated
   surface those lanes get instead is `_lane_deliver_agent_surface`,
   `setup.d/lib.sh:2107`. The card's stacks are measured from the residue-pair member

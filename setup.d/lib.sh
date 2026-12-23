@@ -786,7 +786,7 @@ _pre_overwrite_divergence_action() {
 # landed on an unrelated unparitied playwright delivery).
 #   setup.d/20-agents.sh:51            transform_internal_refs      → md-refs
 #   setup.d/30-templates.sh:97         rewrite_arch_sot_header      → arch-header
-#   install.sh:1747                    rewrite_arch_sot_header      → arch-header
+#   install.sh:1756                    rewrite_arch_sot_header      → arch-header
 #   setup.d/45-python.sh:197           transform_internal_refs      → md-refs
 #   setup.d/45-python.sh:1840          rewrite_arch_sot_header      → arch-header
 #   setup.d/40-configs.sh:672          patch_stryker_package_manager → stryker-pm
@@ -4276,7 +4276,7 @@ gen_mut_not_armed_why() {
 # project_hook_checks — the record command of each PROJECT_HOOK_CHECKS script this project has.
 project_hook_checks() {
   local f
-  # ${A[@]+…} guard: install.sh:1823 assigns PROJECT_HOOK_CHECKS=() for stack «generic», so the
+  # ${A[@]+…} guard: install.sh:1832 assigns PROJECT_HOOK_CHECKS=() for stack «generic», so the
   # array can be empty — bash <4.4 aborts the bare expansion under set -u (B32-EMPTY).
   for f in ${PROJECT_HOOK_CHECKS[@]+"${PROJECT_HOOK_CHECKS[@]}"}; do [ -f "$PROJECT_ROOT/scripts/$f" ] && echo "bash scripts/$f"; done
   return 0
