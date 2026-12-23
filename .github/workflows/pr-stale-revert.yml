@@ -92,7 +92,7 @@ jobs:
           test -n "$base_sha"
           printf 'base_sha=%s\n' "$base_sha" >> "$GITHUB_OUTPUT"
       - name: Install packages/core deps (tsx runtime)
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Detect files reverted to an outdated base-branch version
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
