@@ -251,7 +251,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install packages/core deps (remark + vitest for audit-ai-docs.test.ts)
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Run packages/core/audit-self/audit-ai-docs.test.ts (Wave 10.4 — vitest)
         run: |
           if [ -f packages/core/audit-self/audit-ai-docs.test.ts ]; then
@@ -300,7 +300,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps (hoists tsx to root)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Render & diff
         run: npx tsx packages/core/render/render-rules.ts --check
       # CTX Stage 1: .claude/rules/00-rule-index.md + the AGENTS.md `rule-index` fenced
@@ -352,7 +352,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install packages/core deps
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Run principles meta-tests
         run: npm --prefix packages/core run test:principles
       # MT umbrella S1: packages/core/ir/ (Convention IR grammar gate) is a new vitest
@@ -540,7 +540,7 @@ jobs:
       # runs rather than graceful-skipping. jq is preinstalled on ubuntu runners; eslint
       # (guard-liveness) comes from the packages/core install above.
       - name: Install workspace deps (hoists tsx to root for the hooks-suite gate)
-        run: npm install --silent
+        run: npm install --loglevel=error
       # Ledger A8-6. The prose above claims «jq is preinstalled on ubuntu runners»,
       # and 34 `describe.skipIf(!JQ)` blocks across 19 suites in packages/core/hooks/
       # rest on that claim. A premise nobody asserts is not a mechanism
@@ -763,9 +763,9 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install packages/core deps
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Install workspace deps (hoists tsx to root)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Run install-sh no-companion-blocks test (one-click-installer S1)
         run: bash tests/install-sh/no-companion-blocks.test.sh
       - name: Run install-sh bridge-guided test (one-click-installer S2)
@@ -987,9 +987,9 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install packages/core deps
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Install workspace deps (hoists tsx to root)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Run install-sh manifest-parse test (one-click-installer S2)
         run: bash tests/install-sh/manifest-parse.test.sh
       - name: Run install-sh setup-orchestrator test (one-click-installer S3)
@@ -1133,9 +1133,9 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install packages/core deps
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Install workspace deps (hoists tsx to root)
-        run: npm install --silent
+        run: npm install --loglevel=error
       # Ledger A8-2. tests/install-sh/python-entry-lane.test.sh gates two arms on the
       # research toolchain being present: arm (11) is the ONLY negative registered for
       # adapter-jig arm E2, and arm (12) is E1's python negative. This shard installed
@@ -1291,7 +1291,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Typecheck all workspaces (tsc --noEmit)
         run: npm run typecheck
 
@@ -1328,7 +1328,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps (hoists tsx to root)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Ensure PR base ref is present
         # Diff against the actual PR base (github.base_ref), not a hard-coded
         # origin/main — so the backstop also gates PRs targeting a non-main base
@@ -1419,7 +1419,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps (hoists markdownlint-cli2 for the npx probe)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Install vale 3.23.0 (pinned version + sha256, ci-tool-pinning §1)
         # Same install shape as the lychee step in `mechanical`: curl a pinned
         # release tarball, sha256-verify, extract. The pin mirrors the
@@ -1583,7 +1583,7 @@ jobs:
       - name: Install python pyyaml (required by audit probes)
         run: pip install pyyaml==6.0.2
       - name: Install packages/core deps (remark + vitest for audit-ai-docs.test.ts)
-        run: npm ci --prefix "$GITHUB_WORKSPACE/packages/core" --silent
+        run: npm ci --prefix "$GITHUB_WORKSPACE/packages/core" --loglevel=error
       - name: Self-install on tmp consumer (ts-server preset)
         run: |
           mkdir -p /tmp/fake-consumer-ts && cd /tmp/fake-consumer-ts
@@ -1619,7 +1619,7 @@ jobs:
       - name: Install python pyyaml (required by audit probes)
         run: pip install pyyaml==6.0.2
       - name: Install packages/core deps (remark + vitest for audit-ai-docs.test.ts)
-        run: npm ci --prefix "$GITHUB_WORKSPACE/packages/core" --silent
+        run: npm ci --prefix "$GITHUB_WORKSPACE/packages/core" --loglevel=error
       - name: Self-install on tmp consumer (react-next preset)
         run: |
           mkdir -p /tmp/fake-consumer-rn && cd /tmp/fake-consumer-rn
@@ -1951,7 +1951,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps (hoists tsx + transitive semver)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Detect this repo and diff against frozen snapshot
         run: |
           ACTUAL=$(npm --prefix packages/core run detect --silent -- "$GITHUB_WORKSPACE")
@@ -1997,7 +1997,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps (hoists tsx + transitive semver + ajv)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Run research --self and diff against frozen snapshot
         run: |
           ACTUAL=$(npm --prefix packages/core run research --silent -- --self "$GITHUB_WORKSPACE")
@@ -2036,7 +2036,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Synth on own repo and diff against frozen snapshot
         run: |
           ACTUAL=$(npm --prefix packages/core run synth --silent -- "$GITHUB_WORKSPACE")
@@ -2076,7 +2076,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps (hoists eslint + ts-eslint)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Validate own repo synth output and diff against frozen snapshot
         run: |
           ACTUAL=$(npm --prefix packages/core run validate --silent -- "$GITHUB_WORKSPACE")
@@ -2129,7 +2129,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Synth → install → diff deterministic shape vs frozen snapshot
         run: |
           TMP_CONSUMER=$(mktemp -d)
@@ -2173,7 +2173,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Emit a declarative forbid bundle, verify clean, then prove it reds on a hand-edit
         run: |
           # S5: the synthesizer is the SOLE writer of emitted rule files. This job
@@ -2230,7 +2230,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Run canonical regen acceptance test (similarity ≥0.95)
         run: npm --prefix packages/core test --silent -- tests/acceptance/canonical-regen
 
@@ -2334,9 +2334,9 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps (provides tsx + tsc for barrel compilation)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Install packages/core deps (provides eslint binary for Arm ii)
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: "f17 lint-rules planted-violation (Node ${{ matrix.node }})"
         run: bash tests/install-sh/f17-lint-rules-planted-violation.test.sh
 
@@ -2468,10 +2468,10 @@ jobs:
       # round-1 rework review 2026-08-07).
       - name: Install packages/core deps (tsx for rule-bootstrap-cli)
         if: matrix.cell == 'python-unfamiliar-stack'
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Install workspace deps (hoists tsx to root)
         if: matrix.cell == 'python-unfamiliar-stack'
-        run: npm install --silent
+        run: npm install --loglevel=error
       # launch-preannounce-track S2: runs the real `install.sh ts-server --full`
       # into a FRESH pnpm workspace monorepo fixture (the fixture installs its OWN
       # deps — T-LPT-A) and asserts the umbrella §1 acceptance through the real
@@ -2543,7 +2543,7 @@ jobs:
         if: env.RUN_CELL == 'true' && matrix.cell == 'getff-dist' && runner.os == 'Windows'
         shell: bash
         run: |
-          npm ci --prefix packages/core --silent
+          npm ci --prefix packages/core --loglevel=error
           cd packages/core
           rc=0
           NO_COLOR=1 npx --no-install vitest run install/wire-eslint-r2.test.ts \
@@ -2759,7 +2759,7 @@ jobs:
             packages/core/package-lock.json
       # Same dependency setup as the install-sh battery shards: Arm B runs install.sh for real.
       - name: Install packages/core deps
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Install workspace deps (lockfile-exact)
         run: npm ci
       - name: Run ships-manifest marking gate paired-negative (Arm A)
@@ -2988,7 +2988,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install workspace deps (ajv resolves through packages/core)
-        run: npm install --silent
+        run: npm install --loglevel=error
       - name: Run dot-review-gate suites
         run: |
           bash scripts/dot-review-gate/harness.test.sh

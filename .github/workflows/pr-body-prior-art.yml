@@ -60,7 +60,7 @@ jobs:
           test -n "$base_sha"
           printf 'base_sha=%s\n' "$base_sha" >> "$GITHUB_OUTPUT"
       - name: Install packages/core deps (tsx runtime)
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Check PR body Prior-art line against the squash-preview diff
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
