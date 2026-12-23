@@ -13521,9 +13521,10 @@ function safeRenderedPath(rulesResearchDir, entryId) {
   if (!RULE_ID_SLUG.test(entryId)) {
     throw new PracticeEntryIdError(entryId, "not a rule-id slug (^[a-z][a-z0-9-]*$)");
   }
-  const outPath = resolve15(rulesResearchDir, `${entryId}.yml`);
-  const base = rulesResearchDir.endsWith(sep2) ? rulesResearchDir : rulesResearchDir + sep2;
-  const rel = relative2(rulesResearchDir, outPath);
+  const resolvedDir = resolve15(rulesResearchDir);
+  const outPath = resolve15(resolvedDir, `${entryId}.yml`);
+  const base = resolvedDir.endsWith(sep2) ? resolvedDir : resolvedDir + sep2;
+  const rel = relative2(resolvedDir, outPath);
   if (!outPath.startsWith(base) || rel.startsWith("..") || rel.includes(sep2)) {
     throw new PracticeEntryIdError(entryId, `resolved path escapes ${rulesResearchDir}`);
   }
