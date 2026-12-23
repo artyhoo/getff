@@ -2,8 +2,10 @@
 //
 // The JS live path (FileResearchClient/FileGenerateClient → generate.ts → L4 → install) is
 // eslint-only: `engine:'ast-grep'` is parked in the L4 gates ("reserved but not wired —
-// deferred per generator-forbid-mvp decision (i)", gate-autofix-clean.ts:116) and install()
-// writes `.ai-factory/` which the python lane forbids. The SHIPPED researched-python
+// deferred per generator-forbid-mvp decision (i)", gate-autofix-clean.ts:121) and install()
+// needs Node at install time, which the python lane deliberately does not have. (This sentence
+// used to say the lane forbids `.ai-factory/`; since D8/#1169 it ships the agent surface there.)
+// The SHIPPED researched-python
 // generation contract is the Model A′ lane instead: an `AstgrepResearchedPractice` record →
 // `researchedPracticeToNode` bridge → `renderAstgrep` (both pure, proven LG-S1 INC-1/2).
 // This arm is the MINIMAL glue making that lane invokable for a CONSUMER: practice JSON →
@@ -234,6 +236,50 @@ describe('entryId filesystem safety — traversal/clobber shapes REFUSED before 
 describe('rule-bootstrap-cli --from-practice — real CLI invocation', () => {
   const CLI = join(REPO_ROOT, 'packages/core/install/rule-bootstrap-cli.ts');
 
+  it.each(['ordinary', 'with space'])('renders identical rule and provenance for equivalent roots in %s paths', { timeout: 120_000 }, (name) => {
+    const parent = freshConsumer();
+    const consumer = join(parent, name);
+    mkdirSync(consumer);
+    const rule = renderedPathOf(consumer);
+    const fragment = join(consumer, '.ai-factory', 'synthesizer-output', 'generation-context', 'python', `${RULE_ID}.json`);
+    const invoke = (root: string) => spawnSync(
+      tsxBin(), [CLI, '--strict', '--from-practice', PRACTICE_FIXTURE, '--consumer-root', root],
+      { cwd: consumer, encoding: 'utf8' },
+    );
+
+    const absolute = invoke(consumer);
+    expect(absolute.status, absolute.stderr).toBe(0);
+    const expectedRule = readFileSync(rule, 'utf8');
+    const expectedFragment = readFileSync(fragment, 'utf8');
+    expect(expectedRule).toBe(readFileSync(RENDERED_FIXTURE, 'utf8'));
+    expect(JSON.parse(expectedFragment).provenance.length).toBeGreaterThan(0);
+    rmSync(rule);
+    rmSync(fragment);
+
+    const relative = invoke('.');
+    expect(relative.status, relative.stderr).toBe(0);
+    expect(readFileSync(rule, 'utf8')).toBe(expectedRule);
+    expect(readFileSync(fragment, 'utf8')).toBe(expectedFragment);
+  });
+
+  it.each(['../../pwned', 'evil/nested', 'absolute'])('refuses unsafe id %s before any output with a relative root', { timeout: 120_000 }, (entryId) => {
+    const consumer = freshConsumer();
+    const records = join(consumer, 'records');
+    mkdirSync(records);
+    const practice = JSON.parse(readFileSync(PRACTICE_FIXTURE, 'utf8')) as Record<string, unknown>;
+    writeFileSync(join(records, 'a.practice.json'), JSON.stringify(practice));
+    writeFileSync(join(records, 'b.practice.json'), JSON.stringify({ ...practice, entryId: entryId === 'absolute' ? join(consumer, 'pwned') : entryId }));
+    const result = spawnSync(
+      tsxBin(), [CLI, '--strict', '--from-practice', records, '--consumer-root', '.'],
+      { cwd: consumer, encoding: 'utf8' },
+    );
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/unsafe practice entryId/);
+    expect(existsSync(join(consumer, '.getff', 'rules-research'))).toBe(false);
+    expect(existsSync(join(consumer, '.ai-factory', 'synthesizer-output'))).toBe(false);
+    expect(existsSync(join(consumer, 'pwned.yml'))).toBe(false);
+  });
+
   // @arm:B2:pos value-guard-containment (CLI-seam positive control: the committed
   // safe-slug record renders end-to-end through the real entrypoint with exit 0 —
   // pairs the non-zero traversal refusal below)
@@ -365,5 +411,36 @@ describe('A7-4 — PF-1 join validated before the first write (park writes nothi
     );
     expect(r.status).toBe(0);
     expect(r.stderr).toMatch(/invalid or unreadable/);
+  });
+});
+
+// P2 G6 (one-button, operator log entry 26 point 4): the LIVE arm used to exit 0 on a rejected
+// research plan, so setup.d/80-rule-bootstrap.sh (which notes NOT wired only on rc≠0) ended the
+// install «✅ complete» with no line naming the rejected plan. A rejected artefact now exits 3;
+// --strict keeps exit 1. RED on base: status 0.
+describe('live arm — a rejected research plan is a non-zero exit, never a silent pass', () => {
+  const CLI = join(REPO_ROOT, 'packages/core/install/rule-bootstrap-cli.ts');
+  const rejectedPlan = (consumer: string): string[] => {
+    const research = join(consumer, 'research.json');
+    const selection = join(consumer, 'selection.json');
+    writeFileSync(research, '{}'); // no framework/version/patterns → ResearchPlanError
+    writeFileSync(selection, '{}');
+    return ['--consumer-root', consumer, '--from-research', research, '--from-selection', selection];
+  };
+
+  it('cli: invalid research plan → exit 3 with the rejection reason on stderr', { timeout: 120_000 }, () => {
+    const consumer = freshConsumer();
+    const r = spawnSync(tsxBin(), [CLI, ...rejectedPlan(consumer)], { cwd: REPO_ROOT, encoding: 'utf8' });
+    expect(r.status).toBe(3);
+    expect(r.stderr).toMatch(/Invalid ResearchPlan: .*framework/);
+  });
+
+  it('cli --strict: the same plan keeps exit 1', { timeout: 120_000 }, () => {
+    const consumer = freshConsumer();
+    const r = spawnSync(tsxBin(), [CLI, ...rejectedPlan(consumer), '--strict'], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    });
+    expect(r.status).toBe(1);
   });
 });

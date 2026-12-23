@@ -42,7 +42,7 @@ jobs:
             packages/core/package-lock.json
 
       - name: Install packages/core deps
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
 
       - name: Run P1/P4/P6 template render probes
         run: npm --prefix packages/core run test:template-render
