@@ -81,7 +81,7 @@ a7dbfde17f21aaa904c21168fff4a19a63c2b15ff3c80b7398e409b695c40b8c  .agents/proced
 2315eea3c5ffb31b7d119c25a6dcd12ca43b6f6b48eaeb7287d46538ecfb352b  .agents/procedures/docs-author/references/gold/understand.md
 c9cd310f3bdc031ae057495ee72eda69f7c1d227d47527c45f1312572b72cf8a  .agents/procedures/docs-author/references/page-kinds.md
 f5f916d92433dff4057f6e190e138a8e3b50f0e23743e39220f356bb963262a4  .agents/procedures/docs-author/references/terms.md
-45a17d7f4d1a3807cac4b0c360cf9421aa418f2c31c9fd55acb8cc6329908a2c  .agents/procedures/getff-experience/SKILL.md
+460bbd261f8be00c14a213517e70cec83c7052993965f41e62744d6ab2a90b84  .agents/procedures/getff-experience/SKILL.md
 b2c464f294d4c56c88b43d7464e8af4e676f6ab8c4b8d95fe7b90264db39ed79  .agents/procedures/getff/SKILL.md
 52966c3cd626e24279b69e9dab6559b3ed133d281a601b73b08902b389917978  .agents/procedures/getff/references/ai-traps.md
 b2852034d5d4f9b366a5349b264e734460ba00e45880e00937f8421283da277c  .agents/procedures/getff/references/base-core.md
@@ -368,7 +368,7 @@ a7dbfde17f21aaa904c21168fff4a19a63c2b15ff3c80b7398e409b695c40b8c  .claude/skills
 2315eea3c5ffb31b7d119c25a6dcd12ca43b6f6b48eaeb7287d46538ecfb352b  .claude/skills/docs-author/references/gold/understand.md
 c9cd310f3bdc031ae057495ee72eda69f7c1d227d47527c45f1312572b72cf8a  .claude/skills/docs-author/references/page-kinds.md
 f5f916d92433dff4057f6e190e138a8e3b50f0e23743e39220f356bb963262a4  .claude/skills/docs-author/references/terms.md
-45a17d7f4d1a3807cac4b0c360cf9421aa418f2c31c9fd55acb8cc6329908a2c  .claude/skills/getff-experience/SKILL.md
+460bbd261f8be00c14a213517e70cec83c7052993965f41e62744d6ab2a90b84  .claude/skills/getff-experience/SKILL.md
 507f223418900e6cfdce4ddd8aeb7036bdcbf7a88482bca91f359d7b53f6c039  .claude/skills/harvest/SKILL.md
 b502f84335c8d724bd57542600279b2176bcf4f577ee7d83a93ef8a7a3362f71  .claude/skills/harvest/references/egress.md
 50f9d6db5e113a1ff55c142572e9fd6c9e16faefaf7e52878569d98b61356ca3  .claude/skills/harvest/references/fidelity.md
