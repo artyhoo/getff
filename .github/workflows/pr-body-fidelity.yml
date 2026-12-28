@@ -52,7 +52,7 @@ jobs:
             package-lock.json
             packages/core/package-lock.json
       - name: Install packages/core deps (tsx runtime)
-        run: npm ci --prefix packages/core --silent
+        run: npm ci --prefix packages/core --loglevel=error
       - name: Validate Fidelity verdict section against PR head
         env:
           PR_BODY: ${{ github.event.pull_request.body }}

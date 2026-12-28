@@ -109,7 +109,7 @@ if [[ -d "$WORKTREE_DIR/packages/core" ]] \
   if [[ -L "$WORKTREE_DIR/packages/core/node_modules" ]]; then
     rm -f "$WORKTREE_DIR/packages/core/node_modules"
   fi
-  npm ci --prefix "$WORKTREE_DIR/packages/core" --silent >/dev/null 2>&1 \
+  npm ci --prefix "$WORKTREE_DIR/packages/core" --loglevel=error >/dev/null 2>&1 \
     || printf '⚠ create-worktree: could not ensure packages/core toolchain (tsx); run `npm ci --prefix packages/core` in the worktree\n' >&2
 fi
 
