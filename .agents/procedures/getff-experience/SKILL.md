@@ -7,12 +7,12 @@ description: 'Use when beginning substantive implementation, debugging, integrat
 
 # getff-experience — one governed experience lookup per work unit
 
-> **Authoritative for:** the getff-experience skill — work-unit definition, the single `MemHub_recall` call contract (query shape, arguments, one-call rule, failure semantics), lead-not-authority use of results, and one-line handoff retention.
+> **Authoritative for:** the getff-experience skill — work-unit definition, the single `MemHub_context` call contract (query shape, arguments, one-call rule, failure semantics), lead-not-authority use of results, and one-line handoff retention.
 > **NOT authoritative for:** the MemHub provider and its own skill (`~/.claude/skills/memhub-recall/SKILL.md` on Claude Code, `~/.codex/skills/memhub-recall/SKILL.md` on Codex) — its notice, receipts, permissions and denial semantics govern every call and are never re-described here. Project goal — [README.md#why-this-exists](../../../README.md#why-this-exists).
 
 ## When to use
 
-A work unit begins when you can name a concrete outcome or problem, its component, and what distinguishes it from routine edits: starting substantive implementation, debugging, integration, or design work here, before choosing an approach.
+A work unit starts before choosing an approach for substantive implementation, debugging, integration, or design here. Name its outcome or problem and component.
 
 Skip: trivial edits, mechanical continuation, and tasks whose current context already supplies the needed recall or solution (generic model familiarity does not count as supplied). A genuinely different obstacle starts a new work unit.
 
@@ -21,12 +21,12 @@ Skip: trivial edits, mechanical continuation, and tasks whose current context al
 Use 3–6 concise English action/component terms plus exact error or file identifiers. Translate the task meaning, never add the suspected solution; omit generic repository words when a distinctive component identifies the work.
 
 1. Load the installed memhub-recall provider skill once per usable context; do not reload it per query.
-2. Call `MemHub_recall` — the governed store — once per work unit. Build `query` only from the starting task or error text: at most 240 Unicode characters, distinctive identifiers first (error codes, file and component names), never seeded with a suspected answer. Arguments: `limit: 2`, `character_budget: 2000`, `timeout_ms: 30000`; omit scope. Prefer `MemHub_recall` over `MemHub_context` (whose fast inner deadlines often return partial-empty); never call both; never substitute raw-conversation, ask, or fresh-synthesis tools.
+2. Call `MemHub_context` once per work unit with `kinds: ["memory"]`, `limit: 2`, `character_budget: 900`, and `timeout_ms: 5000`. Omit scope. Build `query` only from the starting task or error text: at most 240 Unicode characters, with distinctive identifiers first (error codes, file and component names). Never seed it with a suspected answer. Do not use `MemHub_recall` alongside it or substitute raw-conversation, ask, or fresh-synthesis tools.
 3. One call total. No follow-up, rephrasing, or retry after an empty, timeout, denied, errored, or permission-changed result. If the provider or tool is missing or unavailable, continue without it, state that plainly, never report a lookup as done.
 
 ## Using the result
 
-Treat a specific applicable item as a lead to verify, not an authority: current task and repository source evidence take precedence. Keep the provider's action notice and result state (partial / empty / error) intact; cite the source actually used. No extra verification ritual beyond the task's own checks.
+Use only a specific tip matching the concrete issue and present code. Discard vague, stale, or context-missing material. Do not expand results. Treat applicable prior work and human preferences as leads. The current task and repository evidence take precedence. Keep the provider's action notice and result state (partial / empty / error) intact. Count or length clipping with usable hits is not a timeout or unavailability. Cite the source used. Keep reuse brief and use the task's own checks.
 
 ## Retain one line
 
